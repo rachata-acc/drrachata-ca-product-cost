@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DrRachata: คิดทุนครบ ตั้งราคาเป็น</title>
+<meta name="claude:search" content="Bilingual Thai-English product cost and pricing calculator for small businesses and cost accounting students. Users choose manufacturing, merchandising or service, enter materials, labor, overhead and selling expenses for any number of products, check commonly forgotten costs, and get full cost per unit and a recommended price with tax. Pastel blue-green step-by-step wizard with live results, sample businesses and a learning mode, like a cost sheet or cost-plus pricing tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient teacher's workbook, calm and exact, money-tool clarity
+   IDEA: the cost sheet (บัตรต้นทุน) an accountant fills line by line, ending in a price tag
+   PICTURE: a live price tag whose bar shows how each baht of price splits into cost parts
+   COLOUR and TYPE: pastel sky + mint fields, deep teal ink, peach for selling costs; Prompt + Noto Sans Thai
+   LAYOUT: sticky step bar, worksheet left, live price tag right; one column with bottom price bar on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef8f7,#0d1b20);--sf:light-dark(#ffffff,#13262c);--sf2:light-dark(#f5fbfb,#182e35);
+--sky:light-dark(#dcf0fa,#173847);--mint:light-dark(#dbf3e7,#16392e);
+--ink:light-dark(#15313b,#e2f0f2);--mut:light-dark(#557680,#9db7be);--line:light-dark(#d3e6e9,#29444b);
+--pri:light-dark(#1d7aa3,#7cc5e6);--grn:light-dark(#2a8660,#7fd2a7);--warn:light-dark(#b9502f,#f29c84);--warnbg:light-dark(#fdece5,#3a2219);
+--c1:#5aa9d6;--c2:#4fbf93;--c3:#9ccfe0;--c4:#f0bf86;--c5:#e9a3b4;--c6:#b9c6ca;--c7:#2a8660;--c8:#8a9ba0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Thai","Prompt",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Prompt,"Noto Sans Thai",sans-serif;font-weight:600;line-height:1.2;margin:0}
+h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:linear-gradient(120deg,var(--sky),var(--mint));padding:14px max(4vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center;flex:1 1 300px}
+.brand svg{flex:none}
+.brand h1{font-size:clamp(19px,3vw,26px)}
+.brand p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--sf)}
+.seg button{border:0;background:none;padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button.on{background:var(--pri);color:var(--sf)}
+.sw{display:inline-flex;gap:8px;align-items:center;background:var(--sf);border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;font-size:15px}
+.sw input{width:18px;height:18px;accent-color:var(--grn)}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,14px);scrollbar-width:thin}
+.nav a{flex:none;display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--ink);padding:8px 14px;border-radius:999px;min-height:42px;font-size:15px;border:1px solid transparent}
+.nav a b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--sky);font-size:13px;font-weight:600}
+.nav a.on{background:var(--sf);border-color:var(--pri);color:var(--pri)}
+.nav a.on b{background:var(--pri);color:var(--sf)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;max-width:1280px;margin:0 auto;padding:20px max(4vw,14px) 90px}
+main{display:grid;gap:18px;align-content:start}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,24px)}
+.card>h2,.card>h3{margin-bottom:12px}
+.lead{color:var(--mut);margin:4px 0 0;max-width:70ch}
+.learn-box{display:none;background:var(--sky);border-radius:14px;padding:14px 16px;font-size:15px}
+body.learn .learn-box{display:block}
+.learn-box h3{font-size:15px;display:flex;gap:8px;align-items:center;margin-bottom:6px;color:var(--pri)}
+.learn-box p{margin:6px 0}
+.fx{font-family:Prompt,sans-serif;background:var(--sf);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14.5px;border-left:4px solid var(--grn)}
+.story{background:var(--mint);border-radius:16px;padding:18px 20px}
+.story h3{margin-bottom:6px}.story p{margin:6px 0}.story .ls{font-weight:500;color:var(--grn)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
+.fld{display:grid;gap:4px;align-content:start}
+.fld>span{font-size:14px;color:var(--mut)}
+.fld small{color:var(--mut);font-size:13px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--sf2);font-size:16px}
+input[type=number]{text-align:right}
+:root{--fill:light-dark(#fff4bf,#3b3313);--fillb:light-dark(#d9b23a,#9c8433);--fillfx:light-dark(#ffeb8a,#4d421a);--calc:light-dark(#d9ecfb,#173a4c);--calcb:light-dark(#8fc3e6,#3f7ea3);--calct:light-dark(#0f5f85,#a6d9f2)}
+input[data-k]:not([type=checkbox]),select[data-k],#paste{background:var(--fill);border:1.5px solid var(--fillb)}
+input[data-k]:not([type=checkbox]):focus,select[data-k]:focus{background:var(--fillfx)}
+input[data-k]::placeholder{color:light-dark(#a38a3a,#b9a463);opacity:1}
+span.n[data-c]{display:inline-block;background:var(--calc);border:1px solid var(--calcb);color:var(--calct);font-weight:600;border-radius:8px;padding:3px 9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+span.n[data-c]:empty{display:none}span.n[data-c^="rate"]{white-space:normal}
+.legend{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.legend span{display:inline-flex;gap:8px;align-items:center}
+.legend i{display:inline-block;width:34px;height:20px;border-radius:6px}
+.legend .lf{background:var(--fill);border:1.5px solid var(--fillb)}.legend .lc{background:var(--calc);border:1px solid var(--calcb)}
+:root{--pz:light-dark(#dcf3e3,#173a2a);--pzb:light-dark(#7fc89b,#3f8a5f);--pzt:light-dark(#1f6b45,#9fe0b9);--rz:light-dark(#ffe2c8,#45301c);--rzb:light-dark(#f0a868,#c98a4b);--rzt:light-dark(#9a4a10,#f6c18f)}
+span.n.cp[data-c]{background:var(--pz);border-color:var(--pzb);color:var(--pzt)}
+span.n.cr[data-c]{background:var(--rz);border:2px solid var(--rzb);color:var(--rzt);font-size:16.5px}
+span.n.plain[data-c]{background:none;border:0;color:inherit;font-weight:400;padding:0}
+span.n.prof[data-c]{background:none;border:0;color:var(--grn);padding:0}span.n.prof.neg[data-c]{color:var(--warn)}
+.legend .lp{background:var(--pz);border:1px solid var(--pzb)}.legend .lr{background:var(--rz);border:2px solid var(--rzb)}
+th.hc{border-bottom:3px solid var(--calcb)}th.hp{border-bottom:3px solid var(--pzb)}th.hr{border-bottom:3px solid var(--rzb)}
+.help{background:var(--sf2);border:1px dashed var(--calcb);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:12px}
+.help>summary{cursor:pointer;font-weight:600;color:var(--pri);min-height:32px}
+.help dl{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:6px 14px;margin:8px 0 0}
+.help dt{font-weight:600}.help dd{margin:0;color:var(--mut)}
+.help p{margin:6px 0}.help table{font-size:14px;margin-top:6px}.help td,.help th{padding:4px 6px}
+.help .cur{background:var(--mint);font-weight:600}
+@media(max-width:600px){.help dl{grid-template-columns:minmax(0,1fr)}.help dd{margin-bottom:6px}}
+.stmt td{padding:8px 6px}.stmt tr.s td{font-weight:600;border-top:1.5px solid var(--ink)}.stmt tr.i td:first-child{padding-left:20px;color:var(--mut)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:1px}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;accent-color:var(--grn)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--sf);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:15px}
+.btn.p{background:var(--pri);border-color:var(--pri);color:var(--sf)}
+.btn.g{background:var(--grn);border-color:var(--grn);color:var(--sf)}
+.btn.s{min-height:36px;padding:4px 10px;font-size:14px}
+.btn.x{border:0;background:none;color:var(--mut);min-height:40px;padding:4px 8px}
+.btn.x:hover{color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.type{text-align:left;border:2px solid var(--line);background:var(--sf2);border-radius:14px;padding:14px;cursor:pointer;display:grid;gap:6px}
+.type.on{border-color:var(--grn);background:var(--mint)}
+.type strong{font-family:Prompt,sans-serif;font-size:17px}
+.type span{font-size:14px;color:var(--mut)}
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.smp{text-align:left;border:1px solid var(--line);background:var(--sf2);border-radius:12px;padding:12px;cursor:pointer;display:grid;gap:4px}
+.smp:hover{border-color:var(--pri)}
+.smp em{font-style:normal;font-size:12.5px;color:var(--pri);font-weight:600}
+.smp span{font-size:14px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-weight:500;color:var(--mut);font-size:13.5px;text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:bottom}
+td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td input,td select{min-height:40px}
+tfoot td{font-weight:600;border-bottom:0}
+.tw{overflow-x:auto}
+.tw td:first-child{min-width:150px}.tw td select{min-width:150px}.tw td input[type=number]{min-width:90px}.ptab td:last-child{min-width:170px}
+details.prod{border:1px solid var(--line);border-radius:14px;background:var(--sf);overflow:hidden}
+details.prod>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--sf2)}
+details.prod>summary::-webkit-details-marker{display:none}
+details.prod>summary::before{content:"";width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:transform .2s;flex:none}
+details.prod[open]>summary::before{transform:rotate(45deg)}
+details.prod>summary strong{font-family:Prompt,sans-serif;font-size:17px;flex:1 1 160px}
+.sumln{font-size:14px;color:var(--mut)}
+.sumln b{color:var(--grn);font-weight:600}
+.pbody{padding:16px;display:grid;gap:16px}
+.tot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--sf2);border-radius:10px;padding:10px 14px;font-weight:500}
+.tot b{font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--mut)}
+.alert{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:15px}
+.ok{color:var(--grn)}.bad{color:var(--warn)}
+.chk{display:grid;gap:10px}
+.ci{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--sf2)}
+.ci .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--warnbg);color:var(--warn)}
+.ci.done .ic{background:var(--mint);color:var(--grn)}
+.ci.na .ic{background:var(--line);color:var(--mut)}
+.ci p{margin:2px 0 8px;font-size:14.5px;color:var(--mut)}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--grn);border-radius:99px}
+.bar{display:flex;height:26px;border-radius:8px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.leg{display:grid;gap:4px;font-size:14px;margin-top:10px}
+.leg div{display:flex;justify-content:space-between;gap:8px}
+.leg span{display:flex;gap:6px;align-items:center}
+.leg span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--k)}
+.leg b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .kv{font-size:21px}}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--sf2)}
+.kpi .lbl{font-size:13.5px;color:var(--mut)}.kpi .kv{font-family:Prompt,sans-serif;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums;margin:2px 0}.kpi .note{font-size:13px}
+.ins{display:grid;gap:8px}.in{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--sf2)}
+.in b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px}
+.in.bad b{background:var(--warnbg);color:var(--warn)}.in.warn b{background:light-dark(#fff3cd,#3a3015);color:light-dark(#8a6100,#f0c766)}.in.ok b{background:var(--mint);color:var(--grn)}.in.info b{background:var(--sky);color:var(--pri)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}.dgrid>.card{margin:0}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;margin:6px 0 12px}.key span{display:flex;gap:6px;align-items:center}.key span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--k)}
+.plist{display:grid;gap:10px}.prow{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) auto;gap:10px;align-items:center}
+.prow>span{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prow>b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:70px}
+.prow .bar{height:18px}.track{min-width:0}.track .bar{background:none}
+.dots{position:relative;height:18px;border-radius:9px;background:var(--line)}.dots i{position:absolute;top:2px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--sf)}
+@media (max-width:560px){.prow{grid-template-columns:minmax(0,1fr) auto}.prow>span{grid-column:1/-1;white-space:normal}}
+aside{align-self:start;position:sticky;top:76px}
+body.wide .wrap{grid-template-columns:minmax(0,1fr)}body.wide aside{display:none}
+.tag{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px}
+.tag .lbl{font-size:13.5px;color:var(--mut)}
+.big{font-family:Prompt,sans-serif;font-size:clamp(34px,4vw,46px);line-height:1.05;color:var(--grn);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--sky)}
+.bbar{display:none}
+.st{display:grid;gap:0;font-variant-numeric:tabular-nums}
+.st div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.st div.s{font-weight:600;border-bottom:1px solid var(--ink)}
+.st div.i{padding-left:14px;color:var(--mut)}
+.modal{position:fixed;inset:0;background:rgba(10,30,35,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal[hidden]{display:none}
+.modal .card{max-width:460px;width:100%}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;max-width:90vw}
+.toast.on{opacity:1}
+.gl dt{font-weight:600;margin-top:10px}.gl dd{margin:2px 0 0;color:var(--mut)}
+.ref{font-size:14.5px;padding-left:2em;text-indent:-2em;margin:6px 0}
+.nextp{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);padding-bottom:140px}aside{display:none}
+.bbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--sf);border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom));gap:10px;align-items:center;justify-content:space-between}
+.bbar .bsel{display:grid;gap:2px;flex:1 1 auto;max-width:62%}.bbar .bsel .note{font-size:12.5px}.bbar select{min-height:40px}.bbar .bp{font-family:Prompt,sans-serif;font-size:24px;line-height:1.1;color:var(--grn);white-space:nowrap}.bbar button .note{font-size:12.5px}
+.bbar button{border:0;background:none;padding:0;text-align:right;cursor:pointer}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mut);font-size:13px;padding-top:8px}.stack td.n{text-align:right}.stack td:empty{display:none}.stack tfoot tr{display:flex;justify-content:space-between}.stack tfoot td{padding:4px 0}.stack tfoot td::before{display:none}
+.big{font-size:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.top .ctl,.nav,aside,.bbar,.noprint,.learn-box,.toast{display:none!important}.wrap{display:block;padding:0}.card{border:0;padding:8px 0}body{background:#fff;color:#000}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const tb=c.closest('table');const h=tb&&tb.tHead&&tb.tHead.rows[0];c.dataset.l=h&&h.cells[i]?h.cells[i].textContent:''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body class="learn">
+<header class="top">
+  <div class="brand">
+    <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="2" width="48" height="48" rx="14" fill="#ffffff" opacity=".85"/><path d="M14 16h14l12 12-12 12-14-14z" fill="#9ccfe0"/><path d="M14 16h14l12 12-12 12-14-14z" fill="none" stroke="#1d7aa3" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="22" r="3" fill="#1d7aa3"/><path d="M24 31l4-4m2 6l4-4" stroke="#2a8660" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <div><h1 id="appName">DrRachata: คิดทุนครบ ตั้งราคาเป็น</h1><p id="appSub"></p></div>
+  </div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Language"><button data-act="lang:th" id="lth">ไทย</button><button data-act="lang:en" id="len">EN</button></div>
+    <label class="sw"><input type="checkbox" id="learnT" checked> <span id="learnL">โหมดเรียนรู้</span></label>
+  </div>
+</header>
+<nav id="nav" class="nav" aria-label="Steps"></nav>
+<div class="wrap"><main id="main"></main><aside id="aside" aria-live="polite"></aside></div>
+<div id="bbar" class="bbar"></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" role="status"></div>
+<script>
+{
+const KEY='drr-fullcost-pricing-v1';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>{x=parseFloat(x);return isFinite(x)?x:0};
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+let S,cur='start',selP=0;const openP=new Set([0]);
+const pk=s=>{s=String(s??'');const i=s.indexOf('|');return i<0?s:(S&&S.lang==='en'?s.slice(i+1):s.slice(0,i))};
+const fmt=(x,d=2)=>isFinite(x)?Number(x).toLocaleString(S.lang==='en'?'en-US':'th-TH',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const money=(x,d=2)=>isFinite(x)?'฿'+fmt(x,d):'–';
+const pct=x=>isFinite(x)?fmt(x*100,1)+'%':'–';
+
+/* ---------- labels that depend on business type ---------- */
+const LB={
+ dm:{mfg:'วัตถุดิบทางตรง|Direct materials',merch:'ต้นทุนซื้อสินค้า|Purchase cost',svc:'วัสดุสิ้นเปลืองทางตรง|Direct supplies'},
+ dl:{mfg:'ค่าแรงงานทางตรง|Direct labor',merch:'ค่าแรงงานทางตรง|Direct labor',svc:'ค่าแรงผู้ให้บริการ|Direct service labor'},
+ oh:{mfg:'ค่าใช้จ่ายการผลิต|Manufacturing overhead',merch:'ต้นทุนจัดหาสินค้า|Procurement costs',svc:'ค่าใช้จ่ายในการให้บริการ|Service overhead'},
+ pc:{mfg:'ต้นทุนผลิตต่อหน่วย|Manufacturing cost per unit',merch:'ต้นทุนสินค้าต่อหน่วย|Merchandise cost per unit',svc:'ต้นทุนบริการต่อครั้ง|Cost of service per job'},
+ item:{mfg:'สินค้า|Product',merch:'สินค้า|Item',svc:'บริการ|Service'},
+ prodStep:{mfg:'สินค้าและวัตถุดิบ|Products & materials',merch:'สินค้าที่ซื้อมาขาย|Items for resale',svc:'บริการและวัสดุ|Services & supplies'},
+ prodWord:{mfg:'งานผลิต|production',merch:'การจัดหาสินค้า|procurement',svc:'งานให้บริการ|service delivery'},
+ prodPct:{mfg:'% ใช้ในการผลิต|% used in production',merch:'% ใช้จัดหาสินค้า|% used for procurement',svc:'% ใช้ให้บริการ|% used for service'},
+ cogs:{mfg:'ต้นทุนขาย|Cost of goods sold',merch:'ต้นทุนขาย|Cost of goods sold',svc:'ต้นทุนการให้บริการ|Cost of services'}
+};
+const lb=k=>pk(LB[k][S.biz.type]);
+const T=()=>S.biz.type;
+
+/* ---------- sample businesses ---------- */
+const u=(x,use,w=0)=>({n:x[0],price:x[1],pack:x[2],unit:x[3],use,waste:w});
+const P=(n,unit,vol,time,vs,comp,mats)=>({n,unit,vol,time,vs,comp,mats,k:'',set:''});
+const M=(n,unit,vol,buy,disc,loss,vs,comp)=>({n,unit,vol,buy,disc,loss,vs,comp,mats:[],time:0,k:'',set:''});
+const W=(n,role,cls,pay,ss=0)=>({n,role,cls,pay,ss});
+const E=(n,amt,p=100)=>({n,amt,pct:p});
+const A=(n,cost,salv,life,prod)=>({n,cost,salv,life,prod});
+const F=(n,use,trips,km,bpk)=>({n,use,trips,km,bpk});
+const G={FL:['แป้งสาลีอเนกประสงค์|All-purpose flour',38,1000,'g'],BU:['เนยสด|Butter',165,454,'g'],SU:['น้ำตาลทราย|Sugar',25,1000,'g'],EG:['ไข่ไก่|Eggs',120,30,'ฟอง|pc'],CH:['ช็อกโกแลต|Chocolate',260,1000,'g'],MK:['นมสด|Fresh milk',95,2000,'ml'],CC:['ครีมชีส|Cream cheese',320,1000,'g'],BA:['กล้วยหอม|Bananas',60,1000,'g'],BB:['บลูเบอร์รี่|Blueberries',180,500,'g'],PA:['สับปะรดกวน|Pineapple jam',120,1000,'g'],GA:['กระเทียม|Garlic',80,1000,'g'],PD:['น้ำใบเตย|Pandan juice',40,500,'ml'],YE:['ยีสต์|Yeast',90,500,'g'],WW:['แป้งโฮลวีต|Whole-wheat flour',75,1000,'g'],WC:['วิปปิ้งครีม|Whipping cream',180,1000,'ml'],BI:['บิสกิต|Biscuits',45,300,'g'],BL:['ขนมปังแถว|Bread loaf',35,1,'แถว|loaf'],
+CO:['เมล็ดกาแฟคั่ว|Roasted coffee beans',450,1000,'g'],ICE:['น้ำแข็ง|Ice',40,20000,'g'],CUP:['แก้ว ฝา หลอด|Cup, lid & straw',2.8,1,'ชุด|set'],SY:['น้ำเชื่อม|Syrup',45,750,'ml'],TEA:['ใบชาไทย|Thai tea leaves',120,400,'g'],CM:['นมข้นหวาน|Condensed milk',28,388,'g'],EV:['นมข้นจืด|Evaporated milk',24,385,'g'],COC:['ผงโกโก้|Cocoa powder',280,500,'g'],
+BAN:['กล้วยน้ำว้าดิบ|Raw bananas',15,1000,'g'],OIL:['น้ำมันปาล์ม|Palm oil',52,1000,'ml'],SALT:['เกลือ|Salt',12,1000,'g'],PAP:['ผงปาปริก้า|Paprika powder',250,500,'g'],BAG:['ถุงซิปพิมพ์โลโก้|Printed zip bag',3.5,1,'ใบ|pc'],
+COCO:['น้ำมันมะพร้าว|Coconut oil',120,1000,'ml'],OLV:['น้ำมันมะกอก|Olive oil',350,1000,'ml'],LYE:['โซดาไฟ|Lye (NaOH)',90,1000,'g'],EO:['น้ำมันหอมระเหย|Essential oil',450,30,'ml'],TUR:['ผงขมิ้น|Turmeric powder',200,500,'g'],CHA:['ผงถ่านไม้ไผ่|Bamboo charcoal powder',150,250,'g'],HON:['น้ำผึ้ง|Honey',250,1000,'g'],GM:['นมแพะผง|Goat milk powder',450,500,'g'],BOX:['กล่องกระดาษ สติกเกอร์|Paper box & label',6,1,'ชุด|set'],
+TS:['เสื้อยืดเปล่า Cotton|Blank cotton T-shirt',78,1,'ตัว|pc'],TS3:['เสื้อยืดเปล่า 3XL|Blank T-shirt 3XL',95,1,'ตัว|pc'],INK:['หมึกพลาสติซอล|Plastisol ink',650,1000,'g'],TAG:['ป้ายคอ ถุงแก้ว|Neck tag & poly bag',4,1,'ชุด|set'],
+MO:['น้ำมันนวดอโรมา|Aroma massage oil',350,1000,'ml'],CR:['ครีมนวดเท้า|Foot cream',180,500,'g'],LA:['ค่าซักผ้าปู ผ้าขนหนู|Laundry (sheets & towels)',15,1,'ชุด|set'],HT:['ชาสมุนไพรรับรอง|Welcome herbal tea',3,1,'แก้ว|cup'],BM:['ยาหม่อง ลูกประคบ|Balm & compress',2,1,'ชุด|set'],
+BT:['แบตเตอรี่ทดแทน|Replacement battery',450,1,'ก้อน|pc'],AD:['กาว เทปกาว|Adhesive & tape',120,110,'ml'],FM:['ฟิล์มกระจก|Tempered-glass film',25,1,'แผ่น|pc'],WP:['ผ้าเช็ด น้ำยา|Wipes & cleaner',1.5,1,'ชุด|set'],IPA:['แอลกอฮอล์ IPA|Isopropyl alcohol',300,500,'ml'],FX:['ฟลักซ์ ตะกั่ว|Flux & solder',5,1,'ชุด|set']};
+const g=k=>G[k];
+const SAMPLES=[
+{id:'cafe',type:'mfg',title:'ร้านกาแฟบ้านสวน|Garden House Café',hint:'4 เมนู ร้านเล็กหน้าบ้าน|4 drinks, small home café',
+ story:'น้องฟ้าเปิดร้านกาแฟเล็กๆ หน้าบ้าน ขายวันละประมาณ 100 แก้ว ตั้งราคาตามร้านข้างๆ แต่สิ้นเดือนเงินไม่เหลือ เพราะไม่เคยคิดค่าเสื่อมราคาเครื่องชงกาแฟ 85,000 บาท และไม่เคยคิดค่าแรงของตัวเอง|Fah runs a small café in front of her house, selling about 100 cups a day at prices copied from the shop next door. Money never seems to be left at month-end: she never counted depreciation on her ฿85,000 espresso machine, or her own wage.',
+ lesson:'โกโก้เย็นมีต้นทุนสูงกว่าที่คิด ส่วนอเมริกาโน่มีกำไรดี การตั้งราคาเท่ากันทุกเมนูจึงไม่เหมาะ|Iced cocoa costs more than it looks while Americano is very profitable, so one price for every drink does not work.',
+ biz:{name:'ร้านกาแฟบ้านสวน|Garden House Café',taxType:'pit',sme:true,vat:false},alloc:{oh:'time',sga:'cost'},fees:{plat:0,card:0},pricing:{method:'markup',k:30,taxMode:'auto',rate:0},
+ products:[P('อเมริกาโน่เย็น|Iced Americano','แก้ว|cup',900,2,0,45,[u(g('CO'),18,3),u(g('ICE'),200),u(g('SY'),15),u(g('CUP'),1)]),
+  P('ลาเต้เย็น|Iced latte','แก้ว|cup',1100,3,0,55,[u(g('CO'),18,3),u(g('MK'),150,2),u(g('ICE'),200),u(g('SY'),15),u(g('CUP'),1)]),
+  P('ชาไทยเย็น|Iced Thai tea','แก้ว|cup',600,3,0,45,[u(g('TEA'),12,5),u(g('CM'),30),u(g('EV'),40),u(g('SU'),20),u(g('ICE'),200),u(g('CUP'),1)]),
+  P('โกโก้เย็น|Iced cocoa','แก้ว|cup',400,3,0,50,[u(g('COC'),20),u(g('MK'),150,2),u(g('SY'),20),u(g('ICE'),200),u(g('CUP'),1)])],
+ people:[W('น้องฟ้า (เจ้าของ)|Fah (owner)','owner','dl',15000),W('พนักงานหน้าร้าน|Barista','emp','dl',11000,550)],
+ oh:[E('ค่าเช่าร้าน|Shop rent',8000),E('ค่าไฟฟ้า|Electricity',3500),E('ค่าน้ำประปา|Water',400)],
+ sga:[E('ค่าโทรศัพท์และอินเทอร์เน็ต|Phone & internet',600),E('ค่าโฆษณาเพจ|Facebook ads',1000),E('ทิชชู่ ถุงหิ้ว|Tissues & carry bags',500)],
+ assets:[A('เครื่องชงกาแฟ|Espresso machine',85000,10000,5,100),A('เครื่องบดกาแฟ|Grinder',18000,2000,5,100),A('ตู้เย็น|Refrigerator',15000,1000,7,100),A('โต๊ะ เก้าอี้ลูกค้า|Customer tables & chairs',20000,0,5,0)],
+ fuel:[F('ขับรถไปซื้อวัตถุดิบที่ห้างค้าส่ง|Drive to wholesaler for supplies','buy',8,30,2.5)]},
+{id:'bakery',type:'mfg',title:'เบเกอรี่โฮมเมดของแอน|Ann’s Home Bakery',hint:'12 ชนิด ทำที่บ้าน ขายออนไลน์|12 products, home kitchen',
+ story:'แอนอบขนม 12 ชนิดในครัวที่บ้าน ขายผ่าน LINE และแอปส่งอาหาร ใช้ไฟบ้านและเตาอบของตัวเอง มีแม่มาช่วยงาน|Ann bakes 12 products in her home kitchen and sells via LINE and delivery apps, using home electricity, her own oven, and help from her mother.',
+ lesson:'ตัวอย่างนี้แสดงการปันส่วนค่าใช้จ่ายร่วม (ค่าไฟ เตาอบ) ให้สินค้าหลายชนิดตามเวลาที่ใช้ผลิต และการคิดค่าไฟบ้านเฉพาะส่วนที่ใช้ทำธุรกิจ 70%|Shows how shared costs (electricity, oven) are allocated to many products by production time, and how only the business share (70%) of the home power bill is counted.',
+ biz:{name:'Ann’s Home Bakery|Ann’s Home Bakery',taxType:'pit',sme:true,vat:false},alloc:{oh:'time',sga:'cost'},fees:{plat:10,card:0},pricing:{method:'markup',k:35,taxMode:'auto',rate:0},
+ products:[P('บราวนี่|Brownie','ชิ้น|pc',400,3,3,40,[u(g('CH'),25),u(g('BU'),15),u(g('SU'),15),u(g('EG'),.5),u(g('FL'),10)]),
+  P('คุกกี้ช็อกชิป (กล่อง 6 ชิ้น)|Choc-chip cookies (box of 6)','กล่อง|box',250,6,8,89,[u(g('FL'),90),u(g('BU'),60),u(g('SU'),50),u(g('CH'),40),u(g('EG'),1)]),
+  P('เค้กกล้วยหอม|Banana cake','ชิ้น|pc',300,3,3,35,[u(g('BA'),60,30),u(g('FL'),25),u(g('SU'),15),u(g('EG'),.5),u(g('BU'),10)]),
+  P('ขนมปังโฮลวีต|Whole-wheat bread','ก้อน|loaf',120,8,3,65,[u(g('WW'),250),u(g('YE'),4),u(g('SU'),15),u(g('BU'),15),u(g('MK'),100)]),
+  P('ครัวซองต์|Croissant','ชิ้น|pc',200,10,3,45,[u(g('FL'),50),u(g('BU'),30),u(g('SU'),6),u(g('YE'),1.5),u(g('MK'),20),u(g('EG'),.2)]),
+  P('ชีสเค้ก|Cheesecake slice','ชิ้น|pc',150,5,5,75,[u(g('CC'),60),u(g('SU'),15),u(g('EG'),.5),u(g('BU'),10),u(g('BI'),15)]),
+  P('บัตเตอร์เค้ก|Butter cake','ชิ้น|pc',250,3,3,30,[u(g('BU'),20),u(g('FL'),20),u(g('SU'),18),u(g('EG'),.5),u(g('MK'),10)]),
+  P('โรลใบเตย|Pandan roll','ชิ้น|pc',150,6,5,45,[u(g('FL'),20),u(g('EG'),1),u(g('SU'),20),u(g('PD'),20),u(g('BU'),5),u(g('WC'),30)]),
+  P('มัฟฟินบลูเบอร์รี่|Blueberry muffin','ชิ้น|pc',200,3,3,39,[u(g('FL'),35),u(g('BB'),15,5),u(g('SU'),15),u(g('BU'),12),u(g('EG'),.5),u(g('MK'),15)]),
+  P('พายสับปะรด|Pineapple pie','ชิ้น|pc',300,4,2,25,[u(g('FL'),25),u(g('BU'),12),u(g('PA'),20),u(g('SU'),3)]),
+  P('ทาร์ตไข่|Egg tart','ชิ้น|pc',300,4,2,25,[u(g('FL'),15),u(g('BU'),8),u(g('EG'),.7),u(g('MK'),25),u(g('SU'),10)]),
+  P('ขนมปังกระเทียม|Garlic bread','ถุง|bag',180,5,3,49,[u(g('BL'),.5),u(g('BU'),20),u(g('GA'),10,15)])],
+ people:[W('แอน (เจ้าของ)|Ann (owner)','owner','dl',18000),W('แม่ (ช่วยงาน)|Mother (helper)','family','dl',6000)],
+ oh:[E('ค่าไฟฟ้าบ้าน (ส่วนธุรกิจ 70%)|Home electricity (70% business)',4500,70),E('ค่าน้ำประปา (ส่วนธุรกิจ 50%)|Water (50% business)',300,50),E('ค่าแก๊สหุงต้ม|Cooking gas',600)],
+ sga:[E('ค่าอินเทอร์เน็ต|Internet',600),E('ค่าโฆษณาออนไลน์|Online ads',1500)],
+ assets:[A('เตาอบ|Oven',45000,5000,5,100),A('เครื่องผสมแป้ง|Stand mixer',25000,2000,5,100),A('ตู้เย็น|Refrigerator',12000,1000,7,100),A('โทรศัพท์มือถือรับออเดอร์|Phone for orders',15000,0,3,0)],
+ fuel:[F('ขับรถไปซื้อวัตถุดิบ|Drive to buy ingredients','buy',6,20,2.5),F('ขับรถไปส่งของให้ลูกค้า|Deliver to customers','sell',15,10,2.5)]},
+{id:'banana',type:'mfg',title:'กล้วยฉาบกลุ่มแม่บ้านป้าแดง|Auntie Daeng’s Banana Chips',hint:'สินค้า OTOP ฝากขายร้านของฝาก|OTOP snack, consignment',
+ story:'กลุ่มแม่บ้าน 3 คนทำกล้วยฉาบส่งร้านของฝาก ที่ผ่านมาคิดต้นทุนแค่กล้วย น้ำมัน และถุง ไม่เคยคิดค่าแรงของสมาชิก ค่าแก๊ส และ GP ร้านฝากขาย 15%|A 3-member community group makes banana chips for souvenir shops. They used to count only bananas, oil and bags, never members’ wages, gas, or the 15% consignment fee.',
+ lesson:'เปลือกกล้วยที่ทิ้งไปราว 35% เป็นต้นทุน ต้องคิดผ่าน % สูญเสีย และถ้าราคาคู่แข่งต่ำกว่าต้นทุนเต็ม แสดงว่าต้องเพิ่มประสิทธิภาพหรือสร้างความแตกต่างของสินค้า|About 35% of banana weight is lost as peel, captured through the waste %. Competitor prices below full cost signal a need for efficiency or a more distinctive product.',
+ biz:{name:'กลุ่มแม่บ้านป้าแดง|Auntie Daeng’s group',taxType:'pit',sme:true,vat:false},alloc:{oh:'time',sga:'cost'},fees:{plat:15,card:0},pricing:{method:'markup',k:25,taxMode:'auto',rate:0},
+ products:[P('กล้วยฉาบหวาน 150 กรัม|Sweet banana chips 150 g','ถุง|bag',1500,3,0,35,[u(g('BAN'),400,35),u(g('OIL'),50),u(g('SU'),30),u(g('BAG'),1)]),
+  P('กล้วยฉาบเค็ม 150 กรัม|Salted banana chips 150 g','ถุง|bag',1000,3,0,35,[u(g('BAN'),400,35),u(g('OIL'),50),u(g('SALT'),3),u(g('BAG'),1)]),
+  P('กล้วยฉาบปาปริก้า 150 กรัม|Paprika banana chips 150 g','ถุง|bag',600,3,0,39,[u(g('BAN'),400,35),u(g('OIL'),50),u(g('SALT'),3),u(g('PAP'),4),u(g('BAG'),1)])],
+ people:[W('ป้าแดง (ประธานกลุ่ม)|Auntie Daeng (leader)','owner','dl',12000),W('สมาชิกคนที่ 1|Member 1','family','dl',6000),W('สมาชิกคนที่ 2|Member 2','family','dl',6000)],
+ oh:[E('ค่าแก๊สทอด|Frying gas',2500),E('ค่าไฟฟ้า|Electricity',600)],
+ sga:[E('ค่าบูธงาน OTOP (เฉลี่ยต่อเดือน)|OTOP fair booth (monthly avg.)',1500),E('ค่าโทรศัพท์|Phone',300)],
+ assets:[A('กระทะใหญ่และเตา|Large wok & burner',12000,0,5,100),A('เครื่องสไลซ์กล้วย|Banana slicer',8000,0,5,100),A('เครื่องซีลถุง|Bag sealer',3500,0,3,100)],
+ fuel:[F('ขับรถกระบะไปรับกล้วยที่สวน|Pickup trips to banana farms','buy',12,25,2.5),F('ขับรถไปส่งร้านของฝาก|Deliver to souvenir shops','sell',6,30,2.5)]},
+{id:'soap',type:'mfg',title:'สบู่แฮนด์เมดขายออนไลน์|Handmade Soap Online',hint:'ขายผ่านแพลตฟอร์ม มีค่าธรรมเนียม|Marketplace with fees',
+ story:'ครูมิ้นทำสบู่สมุนไพรหลังเลิกงาน ขายใน Shopee เห็นวัตถุดิบถูกจึงคิดว่ากำไรเยอะ แต่ลืมค่าธรรมเนียมแพลตฟอร์มรวม 13% ค่ากล่อง และค่าเสื่อมราคาโน้ตบุ๊กที่ใช้ดูแลร้าน|Teacher Mint makes herbal soap after work and sells on Shopee. Materials are cheap, so it looked very profitable, but she forgot 13% total platform fees, boxes, and depreciation on the laptop she uses to run the shop.',
+ lesson:'ค่าธรรมเนียมที่คิดเป็น % ของราคาขาย ต้องหารด้วย (1 − %) ไม่ใช่บวกเพิ่มจากต้นทุน|Fees charged as a % of price must be divided out with (1 − %), not added on top of cost.',
+ biz:{name:'Mint Herbal Soap|Mint Herbal Soap',taxType:'pit',sme:true,vat:false},alloc:{oh:'time',sga:'cost'},fees:{plat:10,card:3},pricing:{method:'markup',k:30,taxMode:'auto',rate:0},
+ products:[P('สบู่ขมิ้น 100 กรัม|Turmeric soap 100 g','ก้อน|bar',150,8,5,89,[u(g('COCO'),40,8),u(g('OLV'),25,8),u(g('LYE'),14),u(g('EO'),.5),u(g('TUR'),3),u(g('BOX'),1)]),
+  P('สบู่ถ่านไม้ไผ่ 100 กรัม|Charcoal soap 100 g','ก้อน|bar',120,8,5,89,[u(g('COCO'),40,8),u(g('OLV'),25,8),u(g('LYE'),14),u(g('EO'),.5),u(g('CHA'),2),u(g('BOX'),1)]),
+  P('สบู่น้ำผึ้ง 100 กรัม|Honey soap 100 g','ก้อน|bar',100,8,5,95,[u(g('COCO'),40,8),u(g('OLV'),25,8),u(g('LYE'),14),u(g('EO'),.5),u(g('HON'),6),u(g('BOX'),1)]),
+  P('สบู่นมแพะ 100 กรัม|Goat-milk soap 100 g','ก้อน|bar',80,8,5,99,[u(g('COCO'),40,8),u(g('OLV'),25,8),u(g('LYE'),14),u(g('EO'),.5),u(g('GM'),5),u(g('BOX'),1)])],
+ people:[W('ครูมิ้น (เจ้าของ ทำนอกเวลา)|Mint (owner, part-time)','owner','dl',8000)],
+ oh:[E('ค่าไฟฟ้า (ส่วนที่ใช้ทำสบู่)|Electricity (soap-making share)',300),E('ถุงมือ แว่นตานิรภัย|Gloves & safety goggles',200)],
+ sga:[E('ค่าโฆษณาในแพลตฟอร์ม|Marketplace ads',800),E('ค่าอินเทอร์เน็ต (ส่วนธุรกิจ 50%)|Internet (50% business)',600,50)],
+ assets:[A('แม่พิมพ์ซิลิโคน|Silicone moulds',3000,0,2,100),A('เครื่องชั่งดิจิทัล|Digital scale',1500,0,3,100),A('โน้ตบุ๊กดูแลร้านออนไลน์|Laptop for the online shop',25000,3000,4,0)],
+ fuel:[]},
+{id:'screen',type:'mfg',title:'ร้านสกรีนเสื้อยืด (บริษัทจำกัด)|T-shirt Screen Printing Co., Ltd.',hint:'นิติบุคคล SME แบ่งค่าเช่า 70/30|SME company, rent split 70/30',
+ story:'บริษัทเล็กๆ รับสกรีนเสื้อยืด จดทะเบียนเป็นนิติบุคคลที่เข้าเงื่อนไข SME จึงเสียภาษีเงินได้นิติบุคคลอัตราขั้นบันได ใช้ห้องแถวเป็นทั้งโรงงานและหน้าร้าน|A small registered company that screen-prints T-shirts. As a qualifying SME it pays corporate income tax at stepped rates and uses one shophouse as both workshop and storefront.',
+ lesson:'ค่าเช่าห้องแถวแบ่ง 70% เป็นค่าใช้จ่ายการผลิต และ 30% เป็นค่าใช้จ่ายขาย ตามพื้นที่ใช้งานจริง|The shophouse rent is split 70% to manufacturing overhead and 30% to selling expense by floor area used.',
+ biz:{name:'บริษัท สกรีนดี จำกัด|ScreenDee Co., Ltd.',taxType:'cit',sme:true,vat:false},alloc:{oh:'time',sga:'cost'},fees:{plat:0,card:0},pricing:{method:'markup',k:40,taxMode:'auto',rate:0},
+ products:[P('เสื้อสกรีน 1 สี|1-colour print tee','ตัว|pc',600,4,0,199,[u(g('TS'),1,2),u(g('INK'),12),u(g('TAG'),1)]),
+  P('เสื้อสกรีน 3 สี|3-colour print tee','ตัว|pc',300,9,0,259,[u(g('TS'),1,4),u(g('INK'),36),u(g('TAG'),1)]),
+  P('เสื้อสกรีน 1 สี ไซซ์ 3XL|1-colour tee, size 3XL','ตัว|pc',100,5,0,239,[u(g('TS3'),1,2),u(g('INK'),15),u(g('TAG'),1)])],
+ people:[W('กรรมการผู้จัดการ (สกรีนเอง)|Managing director (prints)','owner','dl',15000),W('ช่างสกรีน|Screen printer','emp','dl',12000,600)],
+ oh:[E('ค่าทำบล็อกสกรีน|Screen stencils',2500),E('ค่าไฟฟ้า (เครื่องอบ)|Electricity (curing dryer)',1800),E('ค่าเช่าห้องแถว ส่วนผลิต 70%|Shophouse rent, 70% workshop',6000,70)],
+ sga:[E('ค่าเช่าห้องแถว ส่วนหน้าร้าน 30%|Shophouse rent, 30% storefront',6000,30),E('ค่าโฆษณา|Advertising',2000),E('ค่าอินเทอร์เน็ต|Internet',600),E('ค่าทำบัญชีและสอบบัญชี|Bookkeeping & audit',2500)],
+ assets:[A('โต๊ะสกรีนและเครื่องอบ|Print table & curing dryer',35000,3000,5,100),A('คอมพิวเตอร์ออกแบบ|Design computer',30000,3000,4,0)],
+ fuel:[F('ขับรถไปซื้อเสื้อเปล่า|Drive to buy blank shirts','buy',4,40,2.5)]},
+{id:'fashion',type:'merch',title:'ร้านเสื้อผ้าออนไลน์ของบีม|Beam’s Online Fashion Shop',hint:'ซื้อมาไลฟ์ขาย ใช้กำไรต่อราคาขาย|Live selling, margin pricing',
+ story:'บีมซื้อเสื้อผ้าจากตลาดค้าส่งมาไลฟ์ขาย ตั้งราคาแบบ "ทุน × 2" โดยไม่รู้ว่าค่าโฆษณา ค่าธรรมเนียม และค่าแรงตัวเองกินกำไรไปเท่าไร|Beam buys clothes wholesale and sells via live streaming, pricing at “cost × 2” without knowing how much ads, fees and her own wage eat into profit.',
+ lesson:'ค่าน้ำมันที่ขับไปรับสินค้าเป็นต้นทุนสินค้า (ค่าขนส่งเข้า) ส่วนค่าส่งให้ลูกค้าเป็นค่าใช้จ่ายขาย ตัวอย่างนี้ใช้วิธีกำไรต่อราคาขาย 20%|Fuel to collect stock is part of merchandise cost (freight-in), while shipping to customers is a selling expense. This example uses a 20% margin on price.',
+ biz:{name:'Beam Closet|Beam Closet',taxType:'pit',sme:true,vat:false},alloc:{oh:'dm',sga:'cost'},fees:{plat:10,card:3},pricing:{method:'margin',k:20,taxMode:'auto',rate:0},
+ products:[M('เดรสลายดอก|Floral dress','ตัว|pc',120,180,0,2,8,390),M('เสื้อเชิ้ตลินิน|Linen shirt','ตัว|pc',150,150,0,2,8,350),M('กางเกงขากว้าง|Wide-leg trousers','ตัว|pc',100,160,0,2,8,359),M('เสื้อครอป|Crop top','ตัว|pc',200,85,0,2,8,199)],
+ people:[W('บีม (เจ้าของ ไลฟ์ขาย)|Beam (owner, live seller)','owner','sga',15000)],
+ oh:[E('ค่าขนส่งสินค้าจากผู้ค้าส่ง|Freight from wholesalers',1500)],
+ sga:[E('ค่าโฆษณาออนไลน์|Online ads',3000),E('ค่าอินเทอร์เน็ต|Internet',600)],
+ assets:[A('ไฟไลฟ์และขาตั้ง|Live-stream lights & stand',6000,0,3,0),A('โทรศัพท์มือถือสำหรับไลฟ์|Phone for live selling',20000,2000,3,0)],
+ fuel:[F('ขับรถไปรับสินค้าที่ตลาดค้าส่ง|Drive to the wholesale market','buy',4,60,2.5)]},
+{id:'grocery',type:'merch',title:'ร้านชำยายสมศรี|Grandma Somsri’s Grocery',hint:'ของใช้ประจำวัน กำไรต่อชิ้นต่ำ|Everyday goods, thin margins',
+ story:'ร้านชำในชุมชนขายของจำเป็น กำไรต่อชิ้นน้อย ยายไม่เคยคิดค่าไฟตู้แช่และค่าแรงตัวเอง|A community grocery selling everyday goods on thin margins. Grandma never counted the freezer’s electricity or her own wage.',
+ lesson:'ไข่ไก่มีการแตกเสียหายราว 3% ร้านชำต้องอาศัยปริมาณขายมาก ค่าใช้จ่ายคงที่ต่อหน่วยจึงต่ำ|Eggs have about 3% breakage. A grocery relies on high volume so fixed costs per unit stay low.',
+ biz:{name:'ร้านชำยายสมศรี|Somsri Grocery',taxType:'pit',sme:true,vat:false},alloc:{oh:'dm',sga:'cost'},fees:{plat:0,card:0},pricing:{method:'markup',k:12,taxMode:'auto',rate:0},
+ products:[M('น้ำดื่ม 600 มล.|Drinking water 600 ml','ขวด|bottle',3000,5,0,0,0,7),M('ไข่ไก่|Egg','ฟอง|pc',6000,3.8,0,3,0,5),M('บะหมี่กึ่งสำเร็จรูป|Instant noodles','ซอง|pack',2400,5.5,0,0,0,7),M('ข้าวสาร 5 กก.|Rice 5 kg','ถุง|bag',120,165,0,0,0,189),M('น้ำมันพืช 1 ลิตร|Cooking oil 1 L','ขวด|bottle',200,48,0,0,0,55),M('ผงซักฟอก 400 กรัม|Detergent 400 g','ถุง|bag',160,38,0,0,0,45)],
+ people:[W('ยายสมศรี (เจ้าของ)|Grandma Somsri (owner)','owner','sga',9000)],
+ oh:[],
+ sga:[E('ค่าไฟตู้แช่และไฟร้าน|Freezer & shop electricity',1200),E('ถุงพลาสติก|Plastic bags',300)],
+ assets:[A('ตู้แช่เครื่องดื่ม|Drinks freezer',18000,2000,7,0)],
+ fuel:[F('ขับรถไปซื้อของที่ห้างค้าส่ง|Drive to the wholesaler','buy',8,40,2.5)]},
+{id:'massage',type:'svc',title:'บ้านนวดสบายใจ|Sabai Jai Massage House',hint:'บริการ คิดตามเวลา|Service priced by time',
+ story:'ร้านนวดแผนไทยมีหมอนวด 3 คน เจ้าของดูแลหน้าร้าน สิ่งที่ขายคือ "เวลา" ของหมอนวด ไม่มีสินค้าคงเหลือ|A Thai massage shop with 3 therapists while the owner runs the front desk. What it sells is therapist time, with no inventory.',
+ lesson:'ธุรกิจบริการใช้เวลา (นาที) เป็นตัวขับต้นทุนหลัก บริการ 90 นาทีจึงรับค่าแรงและค่าใช้จ่ายมากกว่าบริการ 60 นาที|In services, time (minutes) is the main cost driver, so a 90-minute service absorbs more labor and overhead than a 60-minute one.',
+ biz:{name:'บ้านนวดสบายใจ|Sabai Jai Massage',taxType:'pit',sme:true,vat:false},alloc:{oh:'time',sga:'cost'},fees:{plat:0,card:0},pricing:{method:'markup',k:30,taxMode:'auto',rate:0},
+ products:[P('นวดแผนไทย 60 นาที|Thai massage 60 min','ครั้ง|session',300,60,0,250,[u(g('LA'),1),u(g('HT'),1),u(g('BM'),1)]),
+  P('นวดเท้า 60 นาที|Foot massage 60 min','ครั้ง|session',200,60,0,250,[u(g('CR'),20),u(g('LA'),.5),u(g('HT'),1)]),
+  P('นวดน้ำมันอโรมา 90 นาที|Aroma oil massage 90 min','ครั้ง|session',80,90,0,550,[u(g('MO'),40),u(g('LA'),1),u(g('HT'),1)])],
+ people:[W('หมอนวดคนที่ 1|Therapist 1','emp','dl',12000,600),W('หมอนวดคนที่ 2|Therapist 2','emp','dl',12000,600),W('หมอนวดคนที่ 3|Therapist 3','emp','dl',12000,600),W('เจ้าของ (ดูแลหน้าร้าน)|Owner (front desk)','owner','sga',15000)],
+ oh:[E('ค่าเช่าตึก ส่วนห้องนวด 80%|Building rent, 80% treatment rooms',12000,80),E('ค่าไฟฟ้า (แอร์)|Electricity (air-con)',4500),E('ค่าน้ำประปา|Water',500)],
+ sga:[E('ค่าเช่าตึก ส่วนต้อนรับ 20%|Building rent, 20% reception',12000,20),E('ค่าโฆษณา|Advertising',1500)],
+ assets:[A('เตียงและเบาะนวด|Massage beds & mats',30000,0,5,100),A('เครื่องปรับอากาศ 2 เครื่อง|Two air-conditioners',36000,3000,8,100),A('ป้ายร้าน|Shop sign',8000,0,5,0)],
+ fuel:[]},
+{id:'repair',type:'svc',title:'ช่างเก่งซ่อมมือถือ|Keng’s Phone Repair',hint:'บริการ มีอะไหล่และค่ารับประกัน|Service with parts & warranty',
+ story:'ช่างเก่งเปิดแผงซ่อมมือถือในห้าง ทำงานคนเดียว คิดค่าซ่อมจากราคาอะไหล่บวกเพิ่มนิดหน่อย ลืมคิดเวลาของตัวเอง ค่าเครื่องมือ และค่าเคลมรับประกัน|Keng runs a phone-repair stall in a mall alone, charging parts cost plus a little, and forgetting his time, tools and warranty claims.',
+ lesson:'งานที่ใช้เวลานาน เช่น ล้างเครื่องตกน้ำ ต้นทุนส่วนใหญ่คือค่าแรงและค่าใช้จ่ายตามเวลา ไม่ใช่อะไหล่|Long jobs such as water-damage cleaning are mostly time-driven labor and overhead, not parts.',
+ biz:{name:'ช่างเก่งโมบาย|Keng Mobile',taxType:'pit',sme:true,vat:false},alloc:{oh:'time',sga:'cost'},fees:{plat:0,card:0},pricing:{method:'markup',k:30,taxMode:'auto',rate:0},
+ products:[P('เปลี่ยนแบตเตอรี่|Battery replacement','งาน|job',60,40,20,890,[u(g('BT'),1,3),u(g('AD'),1)]),
+  P('ติดฟิล์มกระจก|Screen protector fitting','งาน|job',200,10,0,150,[u(g('FM'),1,8),u(g('WP'),1)]),
+  P('ล้างเครื่องตกน้ำ|Water-damage cleaning','งาน|job',15,120,30,700,[u(g('IPA'),30),u(g('FX'),1)]),
+  P('ลงโปรแกรม ย้ายข้อมูล|Software & data transfer','งาน|job',40,30,0,300,[])],
+ people:[W('ช่างเก่ง (เจ้าของ)|Keng (owner, technician)','owner','dl',18000)],
+ oh:[E('ค่าเช่าแผงในห้าง|Mall stall rent',7000),E('ค่าไฟฟ้า|Electricity',800)],
+ sga:[E('ค่าโฆษณา|Advertising',500),E('ค่าอินเทอร์เน็ต|Internet',600)],
+ assets:[A('ชุดเครื่องมือ หัวแร้ง เครื่องแยกจอ|Tool kit, soldering & screen separator',25000,0,5,100),A('กล้องจุลทรรศน์ซ่อมบอร์ด|Repair microscope',9000,0,5,100)],
+ fuel:[]}
+];
+const locz=o=>Array.isArray(o)?o.map(locz):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,locz(v)])):typeof o==='string'?pk(o):o;
+
+function blank(lang='th',type='mfg'){return{v:1,lang,learn:true,sample:null,ssCap:17500,
+ biz:{name:'',type,taxType:'pit',sme:true,vat:false},alloc:{oh:type==='merch'?'dm':'time',sga:'cost'},fees:{plat:0,card:0},
+ pricing:{method:'markup',k:30,taxMode:'auto',rate:0},
+ products:[newProd()],people:[{n:pk('ตัวฉันเอง (เจ้าของ)|Me (owner)'),role:'owner',cls:type==='merch'?'sga':'dl',pay:'',ss:0}],
+ oh:[],sga:[],assets:[],fuel:[],chk:{}}}
+function newProd(){return{n:'',unit:'',vol:'',time:'',vs:'',comp:'',k:'',set:'',buy:'',disc:'',loss:'',mats:[{n:'',price:'',pack:'',unit:'',use:'',waste:''}]}}
+function loadSample(id){const s=SAMPLES.find(x=>x.id===id);if(!s)return;const d=locz(JSON.parse(JSON.stringify(s)));
+ S={...blank(S.lang,s.type),learn:S.learn,sample:id,biz:{...d.biz,type:s.type},alloc:d.alloc,fees:d.fees,pricing:d.pricing,products:d.products,people:d.people,oh:d.oh,sga:d.sga,assets:d.assets,fuel:d.fuel,chk:{}};
+ selP=0;openP.clear();openP.add(0);save();}
+
+/* ---------- pure calculation functions ---------- */
+const matCost=m=>{const pk2=num(m.pack),w=clamp(num(m.waste),0,95)/100;return pk2>0?num(m.price)/pk2*num(m.use)/(1-w):0};
+const depM=a=>{const l=num(a.life);return l>0?Math.max(0,num(a.cost)-num(a.salv))/(l*12):0};
+const fuelM=f=>num(f.trips)*num(f.km)*num(f.bpk);
+const personM=x=>num(x.pay)+num(x.ss);
+const clsOf=x=>T()==='merch'&&x.cls==='dl'?'sga':x.cls;
+const unitDM=p=>T()==='merch'?num(p.buy)*(1-clamp(num(p.disc),0,100)/100)/(1-clamp(num(p.loss),0,95)/100):p.mats.reduce((s,m)=>s+matCost(m),0);
+function pit(x){const B=[[150000,0],[300000,.05],[500000,.1],[750000,.15],[1e6,.2],[2e6,.25],[5e6,.3],[Infinity,.35]];let t=0,lo=0;for(const[up,r]of B){if(x>lo)t+=(Math.min(x,up)-lo)*r;lo=up}return t}
+function cit(x,sme){if(x<=0)return 0;if(!sme)return x*.2;return Math.max(0,Math.min(x,3e6)-3e5)*.15+Math.max(0,x-3e6)*.2}
+function alloc(act,total,wf,key){const Wt=act.reduce((s,r)=>s+wf(r),0),V=act.reduce((s,r)=>s+r.vol,0);act.forEach(r=>{r[key]=Wt>0?total*wf(r)/Wt/r.vol:V>0?total/V:0})}
+function solvePre(Aa,tf){let lo=Math.max(0,Aa),hi=lo+1000;while(hi-tf(hi)<Aa&&hi<1e13)hi*=2;for(let i=0;i<100;i++){const m=(lo+hi)/2;if(m-tf(m)<Aa)lo=m;else hi=m}return hi}
+function compute(){
+ const t=T(),f=(num(S.fees.plat)+num(S.fees.card))/100;
+ const tot={dl:0,oh:0,sga:0,ohStaff:0,ohItems:0,ohDep:0,ohFuel:0,sgaStaff:0,sgaItems:0,sgaDep:0,sgaFuel:0};let ownerW=0;
+ S.people.forEach(x=>{const c=clsOf(x),v=personM(x);if(c==='dl')tot.dl+=v;else if(c==='moh')tot.ohStaff+=v;else tot.sgaStaff+=v;if(x.role==='owner')ownerW+=num(x.pay)});
+ S.oh.forEach(e=>tot.ohItems+=num(e.amt)*clamp(num(e.pct),0,100)/100);
+ S.sga.forEach(e=>tot.sgaItems+=num(e.amt)*clamp(num(e.pct),0,100)/100);
+ S.assets.forEach(a=>{const d=depM(a),r=clamp(num(a.prod),0,100)/100;tot.ohDep+=d*r;tot.sgaDep+=d*(1-r)});
+ S.fuel.forEach(x=>{if(x.use==='buy')tot.ohFuel+=fuelM(x);else tot.sgaFuel+=fuelM(x)});
+ tot.oh=tot.ohStaff+tot.ohItems+tot.ohDep+tot.ohFuel;tot.sga=tot.sgaStaff+tot.sgaItems+tot.sgaDep+tot.sgaFuel;
+ const rows=S.products.map((p,i)=>{const vol=Math.max(0,num(p.vol));return{i,p,vol,on:vol>0,dm:unitDM(p),time:t==='merch'?0:Math.max(0,num(p.time)),vs:num(p.vs),dl:0,oh:0,sga:0,s:0,a:0}});
+ const act=rows.filter(r=>r.on),sumV=act.reduce((s,r)=>s+r.vol,0),hrs=act.reduce((s,r)=>s+r.time*r.vol/60,0);
+ let dlRate=0;
+ if(t!=='merch'&&tot.dl>0&&sumV>0){if(hrs>0){dlRate=tot.dl/hrs;act.forEach(r=>r.dl=dlRate*r.time/60)}else act.forEach(r=>r.dl=tot.dl/sumV)}
+ let ob=S.alloc.oh;if(t==='merch'&&ob==='time')ob='dm';
+ alloc(act,tot.oh,r=>ob==='time'?r.time*r.vol:ob==='dm'?r.dm*r.vol:r.vol,'oh');
+ act.forEach(r=>r.pc=r.dm+r.dl+r.oh);
+ alloc(act,tot.sga,r=>S.alloc.sga==='units'?r.vol:r.pc*r.vol,'sga');
+ rows.forEach(r=>{r.pc=r.dm+r.dl+r.oh;r.fc=r.pc+r.sga+r.vs});
+ // pricing with income tax gross-up
+ const meth=S.pricing.method,kG=Math.max(0,num(S.pricing.k))/100;
+ const kOf=r=>(r.p.k===''||r.p.k==null)?kG:Math.max(0,num(r.p.k))/100;
+ const manual=S.pricing.taxMode==='manual',rate=clamp(num(S.pricing.rate),0,90)/100;
+ const taxF=pre=>manual?Math.max(0,pre)*rate:S.biz.taxType==='cit'?cit(pre,S.biz.sme):pit(Math.max(0,pre+ownerW*12-60000));
+ let err=f>=1?'fee':'',tax=0,pre=0;
+ const price1=r=>{const k=kOf(r);if(meth==='markup'){r.a=k*r.fc;r.P=(r.fc+r.a+r.s)/(1-f)}else{const den=1-f-k;if(den<=0){r.P=NaN;r.a=0}else{r.P=(r.fc+r.s)/den;r.a=k*r.P}}if(r.bad||!isFinite(r.P)||r.P>1e4*Math.max(r.fc,1)){r.bad=true;r.P=NaN;r.a=0}};
+ if(!err){for(let it=0;it<60;it++){act.forEach(r=>r.prev=r.P);act.forEach(price1);if(it===59)act.forEach(r=>{if(isFinite(r.P)&&Math.abs(r.P-r.prev)>1e-4*r.P){r.bad=true;r.P=NaN}});
+   const base=act.reduce((x,r)=>x+(r.a||0)*r.vol,0),fb=act.reduce((x,r)=>x+r.fc*r.vol,0);
+   pre=solvePre(12*base,taxF);tax=taxF(pre);
+   act.forEach(r=>r.s=base>0?tax/12*(r.a||0)/base:fb>0?tax/12*r.fc/fb:0)}
+  act.forEach(price1);}
+ const tEff=pre>0?tax/pre:0;
+ rows.forEach(r=>{if(!r.on||err){r.P=NaN}
+  r.floor=(r.dm+r.vs)/(1-f);r.be=r.fc/(1-f);r.nice=niceP(r.P);
+  r.price=num(r.p.set)>0?num(r.p.set):r.nice;r.vat=r.price*1.07;r.pre=r.price*(1-f)-r.fc;r.comp=num(r.p.comp);r.fee=r.price*f;r.k=kOf(r)});
+ const preR=12*act.reduce((x,r)=>x+(isFinite(r.pre)?r.pre:0)*r.vol,0),taxR=act.length?taxF(preR):0;
+ const posSum=act.reduce((x,r)=>x+Math.max(0,r.pre||0)*r.vol,0);
+ rows.forEach(r=>{r.tax=!r.on?0:posSum>0?taxR/12*Math.max(0,r.pre)/posSum:sumV>0?taxR/12/sumV:0;r.net=r.pre-r.tax;r.mg=r.price>0?r.net/r.price:NaN});
+ const m={rev:0,cogs:0,vs:0,fee:0};act.forEach(r=>{if(!isFinite(r.price))return;m.rev+=r.price*r.vol;m.cogs+=r.pc*r.vol;m.vs+=r.vs*r.vol;m.fee+=r.fee*r.vol});
+ m.gp=m.rev-m.cogs;m.sga=tot.sga+m.vs+m.fee;m.pre=m.gp-m.sga;m.tax=taxR/12;m.net=m.pre-m.tax;m.owner=ownerW;m.ownerAll=ownerW+m.net;
+ return{tot,rows,act,hrs,dlRate,f,tEff,tax,pre,err,m,ownerW,taxR,preR,sumV,ob}}
+function niceP(p){if(!isFinite(p)||p<=0)return NaN;const st=p<20?1:p<100?5:p<1000?10:p<10000?50:100;let x=Math.ceil(p/st-1e-9)*st;if(st>1&&x-1>=p)x-=1;return x}
+
+/* ---------- forgotten-cost checklist ---------- */
+const CHK=[
+ {k:'owner',t:'ค่าแรงของเจ้าของเอง|Your own wage',d:'ถ้าไม่คิดค่าแรงตัวเอง "กำไร" ที่เห็นก็คือค่าแรงของคุณเอง ควรคิดอย่างน้อยเท่าค่าแรงขั้นต่ำ หรือเท่ารายได้ที่เสียโอกาสไปจากงานประจำ|If you skip your own wage, the “profit” you see is really your pay. Count at least the minimum wage, or what you gave up from a regular job.',auto:()=>S.people.some(x=>x.role==='owner'&&num(x.pay)>0),go:'labor'},
+ {k:'dep',t:'ค่าเสื่อมราคาอุปกรณ์|Depreciation of equipment',d:'เตาอบ ตู้เย็น คอมพิวเตอร์ มือถือ รถ เสื่อมทุกวัน ถ้าไม่เก็บเงินคืนผ่านราคาขาย วันที่ต้องซื้อใหม่จะไม่มีเงิน|Ovens, fridges, computers, phones and vehicles wear out. If price does not recover them, there is no money to replace them.',auto:()=>S.assets.length>0,go:'overhead',add:()=>S.assets.push(A(pk('อุปกรณ์ใหม่|New equipment'),0,0,5,100))},
+ {k:'fuel',t:'ค่าน้ำมันรถ|Vehicle fuel',d:'ขับไปซื้อวัตถุดิบหรือสินค้า เป็นต้นทุนสินค้า ส่วนขับไปส่งของให้ลูกค้า เป็นค่าใช้จ่ายขาย|Trips to buy materials or stock are part of product cost; trips to deliver to customers are a selling expense.',auto:()=>S.fuel.length>0,go:'overhead',add:()=>S.fuel.push(F(pk('ขับรถไปซื้อวัตถุดิบ|Drive to buy materials'),'buy',4,20,2.5))},
+ {k:'waste',t:'ของเสีย สูญเสีย แตกหัก|Waste, spoilage & breakage',d:'เปลือก เศษ ของที่ทำเสีย สินค้าแตกหักหรือหมดอายุ ใส่เป็น % สูญเสียในหน้าสินค้า|Peel, trimmings, failed batches, broken or expired goods: enter them as a waste % on the products page.',auto:()=>T()==='merch'?S.products.some(p=>num(p.loss)>0):S.products.some(p=>p.mats.some(m=>num(m.waste)>0)),go:'products'},
+ {k:'util',t:'ค่าไฟ น้ำ แก๊ส ที่ใช้ในบ้าน|Home utilities used for the business',d:'ทำธุรกิจที่บ้านก็ต้องแยกส่วนที่ใช้ทำธุรกิจ เช่น 50% ของบิลค่าไฟ|Working from home? Count the business share, e.g. 50% of the power bill.',go:'overhead',add:()=>S.oh.push(E(pk('ค่าไฟฟ้า น้ำประปา (ส่วนที่ใช้ทำธุรกิจ)|Electricity & water (business share)'),0,50))},
+ {k:'rent',t:'ค่าเช่าพื้นที่ แม้ใช้บ้านตัวเอง|Space rent, even in your own home',d:'ถ้าใช้บ้านตัวเอง อาจคิดค่าเช่าที่ควรได้ถ้าให้คนอื่นเช่า (ต้นทุนค่าเสียโอกาส) เพื่อให้รู้ว่าธุรกิจคุ้มจริงไหม|In your own home you may charge the rent you could have earned (an opportunity cost) to see whether the business truly pays.',go:'overhead',add:()=>S.oh.push(E(pk('ค่าเช่าพื้นที่|Space rent'),0,100))},
+ {k:'pack',t:'บรรจุภัณฑ์ ถุง กล่อง สติกเกอร์|Packaging, bags, boxes, labels',d:'ใส่ในวัตถุดิบ (ถ้าเป็นส่วนของตัวสินค้า) หรือในค่าใช้จ่ายขายต่อหน่วย (ถ้าใช้ตอนขายหรือส่ง)|Put it in materials if it is part of the product, or in per-unit selling cost if used when selling or shipping.',auto:()=>S.products.some(p=>num(p.vs)>0||p.mats.some(m=>/ถุง|กล่อง|แก้ว|ซอง|ขวด|bag|box|cup|pack|label/i.test(m.n))),go:'products'},
+ {k:'fees',t:'ค่าธรรมเนียมแพลตฟอร์ม รับชำระเงิน ฝากขาย|Platform, payment & consignment fees',d:'GP แอปส่งอาหาร ค่าธรรมเนียมร้านค้าออนไลน์ ค่าธรรมเนียมบัตร ร้านฝากขาย|Delivery-app GP, marketplace commission, card fees, consignment cuts.',auto:()=>num(S.fees.plat)+num(S.fees.card)>0,go:'selling'},
+ {k:'ss',t:'เงินสมทบประกันสังคมของลูกจ้าง|Social security for employees',d:'นายจ้างต้องสมทบ 5% ของค่าจ้างลูกจ้างในระบบ (ตามเพดานค่าจ้าง)|Employers contribute 5% of insured wages (up to the wage ceiling).',auto:()=>!S.people.some(x=>x.role==='emp')||S.people.some(x=>x.role==='emp'&&num(x.ss)>0),go:'labor'},
+ {k:'phone',t:'ค่าโทรศัพท์ อินเทอร์เน็ต|Phone & internet',d:'ใช้รับออเดอร์ ตอบแชต ไลฟ์ขาย คิดเฉพาะส่วนที่ใช้ทำธุรกิจ|Used for orders, chat and live selling; count the business share.',go:'selling',add:()=>S.sga.push(E(pk('ค่าโทรศัพท์ อินเทอร์เน็ต|Phone & internet'),0,100))},
+ {k:'mkt',t:'ค่าการตลาด โฆษณา สินค้าแจกชิม|Marketing, ads & free samples',d:'ค่ายิงโฆษณา ป้าย นามบัตร ของแจกชิม|Boosted posts, signs, business cards, tasting samples.',go:'selling',add:()=>S.sga.push(E(pk('ค่าโฆษณา|Advertising'),0,100))},
+ {k:'maint',t:'ค่าซ่อมบำรุงอุปกรณ์|Equipment repair & maintenance',d:'ค่าล้างแอร์ เปลี่ยนอะไหล่ ซ่อมเครื่อง เฉลี่ยเป็นรายเดือน|Air-con cleaning, spare parts, repairs, averaged per month.',go:'overhead',add:()=>S.oh.push(E(pk('ค่าซ่อมบำรุง (เฉลี่ยต่อเดือน)|Repairs & maintenance (monthly avg.)'),0,100))},
+ {k:'acct',t:'ค่าทำบัญชี ค่าธรรมเนียม ใบอนุญาต|Bookkeeping, licences & permits',d:'ค่าทำบัญชี ค่าจดทะเบียน อย. มผช. ค่าตรวจรับรองมาตรฐาน เฉลี่ยเป็นรายเดือน|Bookkeeping, registration, FDA or community-product standards, certification, averaged per month.',go:'selling',add:()=>S.sga.push(E(pk('ค่าทำบัญชี ค่าธรรมเนียมใบอนุญาต|Bookkeeping & permits'),0,100))},
+ {k:'int',t:'ดอกเบี้ยเงินกู้ที่ใช้ลงทุน|Interest on business loans',d:'เป็นต้นทุนทางการเงิน ไม่ใช่ต้นทุนสินค้า แต่ราคาขายต้องครอบคลุมให้ได้|A financing cost, not a product cost, but your prices still need to cover it.',go:'selling',add:()=>S.sga.push(E(pk('ดอกเบี้ยเงินกู้|Loan interest'),0,100))}
+];
+const chkState=c=>c.auto&&c.auto()?'done':S.chk[c.k]||'';
+const chkScore=()=>CHK.filter(c=>chkState(c)).length;
+
+/* ---------- small render helpers ---------- */
+const PH=ph=>ph==null||ph===''?pk('เติมข้อมูล|Fill in'):ph==='0'?pk('0 (ถ้ามี)|0 (if any)'):ph;
+const NI=(k,v,o={})=>`<input data-k="${k}" type="number" inputmode="decimal" step="any" min="0" value="${esc(v)}" placeholder="${esc(PH(o.ph))}" aria-label="${esc(o.l||'')}"${o.re?' data-re':''}>`;
+const TI=(k,v,o={})=>`<input data-k="${k}" type="text" value="${esc(v)}" placeholder="${esc(PH(o.ph))}" aria-label="${esc(o.l||'')}">`;
+const LEGEND=()=>`<div class="legend noprint" role="note"><span><i class="lf"></i>${esc(pk('ช่องสีเหลือง = ให้เติมข้อมูล|Yellow boxes = fill in your data'))}</span><span><i class="lc"></i>${esc(pk('ช่องสีฟ้า = แอปคำนวณให้ (แก้ไม่ได้)|Blue boxes = calculated for you (read-only)'))}</span></div>`;
+const SEL=(k,v,opts,o={})=>`<select data-k="${k}"${o.re?' data-re':''} aria-label="${esc(o.l||'')}">${opts.map(([a,b])=>`<option value="${a}"${String(a)===String(v)?' selected':''}>${esc(pk(b))}</option>`).join('')}</select>`;
+const FLD=(lab,ctrl,hint)=>`<label class="fld"><span>${esc(pk(lab))}</span>${ctrl}${hint?`<small>${esc(pk(hint))}</small>`:''}</label>`;
+const C=(key,cls='n')=>`<span data-c="${key}" class="${cls}"></span>`;
+const bulb='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LEARN=(title,html)=>`<div class="learn-box"><h3>${bulb}${esc(pk(title))}</h3>${html}</div>`;
+const p_=s=>`<p>${esc(pk(s))}</p>`;
+const fx=s=>`<div class="fx">${esc(pk(s))}</div>`;
+
+/* ---------- steps ---------- */
+const STEPS=[
+ {id:'start',nm:()=>pk('เริ่มต้น|Start')},
+ {id:'products',nm:()=>lb('prodStep')},
+ {id:'labor',nm:()=>pk('ค่าแรง|Labor')},
+ {id:'overhead',nm:()=>lb('oh')},
+ {id:'selling',nm:()=>pk('ขายและบริหาร|Selling & admin')},
+ {id:'check',nm:()=>pk('ต้นทุนที่มักลืม|Forgotten costs')},
+ {id:'price',nm:()=>pk('สรุปและตั้งราคา|Cost & price')},
+ {id:'dash',nm:()=>pk('แดชบอร์ด|Dashboard')},
+ {id:'learn',nm:()=>pk('คลังความรู้|Learn')}];
+
+const typeIcon={mfg:'<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="16" width="32" height="20" rx="3" fill="#9ccfe0"/><path d="M4 16l9-7v7l9-7v7l9-7v7" fill="#5aa9d6"/><rect x="10" y="24" width="6" height="12" fill="#1d7aa3"/><rect x="22" y="23" width="9" height="6" rx="1" fill="#fff"/></svg>',
+ merch:'<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 14h24l-2 22H10z" fill="#4fbf93"/><path d="M14 16v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#2a8660" stroke-width="3" stroke-linecap="round"/><rect x="8" y="14" width="24" height="5" fill="#2a8660" opacity=".35"/></svg>',
+ svc:'<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="#f0bf86"/><path d="M20 11v9l6 4" stroke="#8a4a1c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20" cy="20" r="15" fill="none" stroke="#c98a4b" stroke-width="2"/></svg>'};
+const TYPES=[['mfg','กิจการผลิต|Manufacturing','แปรรูปวัตถุดิบเป็นสินค้า เช่น ขนม เครื่องดื่ม สบู่|Turns materials into products: snacks, drinks, soap'],['merch','กิจการซื้อมาขายไป|Merchandising','ซื้อสินค้าสำเร็จรูปมาขายต่อ เช่น ร้านชำ ร้านเสื้อผ้า|Buys finished goods to resell: grocery, clothing'],['svc','กิจการบริการ|Service','ขายเวลาและทักษะ ไม่มีสินค้าคงเหลือ เช่น ร้านนวด ร้านซ่อม|Sells time and skill, no inventory: massage, repairs']];
+
+function vStart(){
+ const sm=S.sample&&SAMPLES.find(x=>x.id===S.sample);
+ return `${sm?`<section class="story"><h3>${esc(pk(sm.title))}</h3><p>${esc(pk(sm.story))}</p><p class="ls">${esc(pk('บทเรียน: |Lesson: '))}${esc(pk(sm.lesson))}</p></section>`:''}
+ <section class="card"><h2>${esc(pk('1. เลือกประเภทกิจการ|1. Choose your business type'))}</h2>
+ <div class="types">${TYPES.map(([k,a,b])=>`<button class="type${T()===k?' on':''}" data-act="type:${k}" aria-pressed="${T()===k}">${typeIcon[k]}<strong>${esc(pk(a))}</strong><span>${esc(pk(b))}</span></button>`).join('')}</div>
+ <div class="g2">${FLD('ชื่อกิจการ|Business name',TI('biz.name',S.biz.name,{ph:pk('เช่น ร้านขนมบ้านแอน|e.g. Ann’s Bakery')}))}
+ ${FLD('รูปแบบผู้เสียภาษี|Taxpayer type',SEL('biz.taxType',S.biz.taxType,[['pit','บุคคลธรรมดา (ภาษีเงินได้บุคคลธรรมดา)|Individual (personal income tax)'],['cit','นิติบุคคล (ภาษีเงินได้นิติบุคคล)|Company (corporate income tax)']],{re:1}))}
+ ${S.biz.taxType==='cit'?`<label class="fld"><span>${esc(pk('เงื่อนไข SME|SME status'))}</span><span class="row"><input type="checkbox" data-k="biz.sme" ${S.biz.sme?'checked':''}> ${esc(pk('ทุนชำระไม่เกิน 5 ล้าน และรายได้ไม่เกิน 30 ล้านบาท|Paid-up capital ≤ ฿5M and revenue ≤ ฿30M'))}</span></label>`:''}
+ <label class="fld"><span>${esc(pk('ภาษีมูลค่าเพิ่ม|VAT'))}</span><span class="row"><input type="checkbox" data-k="biz.vat" ${S.biz.vat?'checked':''}> ${esc(pk('จดทะเบียน VAT แล้ว (รายได้เกิน 1.8 ล้านบาทต่อปีต้องจด)|VAT-registered (required above ฿1.8M revenue a year)'))}</span></label></div>
+ </section>
+ ${LEARN('ทำไมต้องเลือกประเภทกิจการ|Why the business type matters',p_('โครงสร้างต้นทุนของแต่ละประเภทต่างกัน: กิจการผลิตมีวัตถุดิบทางตรง ค่าแรงงานทางตรง และค่าใช้จ่ายการผลิต กิจการซื้อมาขายไปมีต้นทุนสินค้าที่ซื้อมา (รวมค่าขนส่งเข้า) ส่วนกิจการบริการขายเวลาและทักษะ ไม่มีสินค้าคงเหลือ แต่ทุกประเภทต้องบวกค่าใช้จ่ายขายและบริหารก่อนตั้งราคา|Each type has a different cost structure. Manufacturers have direct materials, direct labor and overhead; merchandisers have the cost of goods bought (including freight-in); service firms sell time and skill with no inventory. All must add selling and administrative expenses before setting a price.')+p_('ภาษีเงินได้: บุคคลธรรมดาเสียภาษีอัตราก้าวหน้า 0–35% ส่วนนิติบุคคลที่เป็น SME เสีย 0% สำหรับกำไรสุทธิ 300,000 บาทแรก, 15% ส่วนถัดไปถึง 3 ล้าน และ 20% ส่วนที่เกิน (อัตราตามประมวลรัษฎากร โปรดตรวจสอบประกาศล่าสุดของกรมสรรพากร)|Income tax: individuals pay progressive rates of 0–35%; SME companies pay 0% on the first ฿300,000 of net profit, 15% up to ฿3M and 20% above (check the Revenue Department’s latest rules).'))}
+ <section class="card"><h2>${esc(pk('2. หรือเริ่มจากตัวอย่าง (9 กิจการ)|2. Or start from an example (9 businesses)'))}</h2><p class="lead">${esc(pk('แต่ละตัวอย่างมีเรื่องเล่าและบทเรียนเรื่องต้นทุนที่มักลืม ลองโหลดแล้วไล่ดูทีละขั้น|Each example has a short story and a lesson on forgotten costs. Load one and walk through the steps.'))}</p>
+ ${TYPES.map(([k,a])=>`<h3 style="margin:16px 0 8px">${esc(pk(a))}</h3><div class="samples">${SAMPLES.filter(s=>s.type===k).map(s=>`<button class="smp" data-act="sample:${s.id}"><em>${esc(pk(s.hint))}</em><strong>${esc(pk(s.title))}</strong><span>${esc(pk(s.story).slice(0,90))}…</span></button>`).join('')}</div>`).join('')}
+ </section>
+ <section class="card noprint"><h2>${esc(pk('จัดการข้อมูล|Your data'))}</h2>
+ <p class="lead">${esc(pk('ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์เครื่องนี้เท่านั้น ควรส่งออกเก็บไว้เป็นไฟล์ และใช้ไฟล์เดียวกันนำเข้าในเครื่องอื่น|Data is saved automatically in this browser only. Export it to a file and import that file on another device.'))}</p>
+ <div class="row" style="margin-top:10px"><button class="btn p" data-act="export">${esc(pk('ส่งออกไฟล์ (.json)|Export file (.json)'))}</button><button class="btn" data-act="copy">${esc(pk('คัดลอกข้อมูล|Copy data'))}</button>
+ <label class="btn">${esc(pk('นำเข้าไฟล์|Import file'))}<input type="file" id="imp" accept=".json,application/json" hidden></label>
+ <button class="btn" data-act="new">${esc(pk('เริ่มใหม่ (ว่างเปล่า)|Start blank'))}</button></div>
+ <details style="margin-top:12px"><summary>${esc(pk('วางข้อมูลที่คัดลอกไว้|Paste copied data'))}</summary><textarea id="paste" rows="4" style="margin-top:8px"></textarea><button class="btn s" data-act="paste" style="margin-top:6px">${esc(pk('นำเข้าข้อมูลที่วาง|Import pasted data'))}</button></details>
+ </section>${nextPrev()}`}
+
+function matTable(pi,p){
+ return `<div class="tw"><table class="mats stack"><thead><tr><th>${esc(pk(T()==='svc'?'วัสดุ|Supply':'วัตถุดิบ|Material'))}</th><th class="n">${esc(pk('ราคาซื้อ (บาท)|Price paid (฿)'))}</th><th class="n">${esc(pk('ปริมาณที่ซื้อ|Qty bought'))}</th><th>${esc(pk('หน่วย|Unit'))}</th><th class="n">${esc(pk('ใช้ต่อ 1 หน่วยสินค้า|Used per unit'))}</th><th class="n">${esc(pk('% สูญเสีย|Waste %'))}</th><th class="n">${esc(pk('ต้นทุน/หน่วย|Cost/unit'))}</th><th></th></tr></thead><tbody>
+ ${p.mats.map((m,mi)=>{const b=`products.${pi}.mats.${mi}.`;return`<tr><td>${TI(b+'n',m.n,{l:pk('ชื่อวัตถุดิบ|Material name')})}</td><td>${NI(b+'price',m.price)}</td><td>${NI(b+'pack',m.pack)}</td><td>${TI(b+'unit',m.unit,{ph:'g, ml'})}</td><td>${NI(b+'use',m.use)}</td><td>${NI(b+'waste',m.waste,{ph:'0'})}</td><td class="n">${C(`mat:${pi}:${mi}`)}</td><td><button class="btn x" data-act="del-mat:${pi}:${mi}" aria-label="${esc(pk('ลบ|Delete'))}">✕</button></td></tr>`}).join('')}
+ </tbody><tfoot><tr><td colspan="6">${esc(lb('dm'))}</td><td class="n">${C('dm:'+pi)}</td><td></td></tr></tfoot></table></div>
+ <div class="row"><button class="btn s" data-act="add-mat:${pi}">+ ${esc(pk(T()==='svc'?'เพิ่มวัสดุ|Add supply':'เพิ่มวัตถุดิบ|Add material'))}</button></div>`}
+function vProducts(){
+ const t=T();
+ const lt={mfg:[p_('วัตถุดิบทางตรง (Direct materials) คือวัตถุดิบที่เป็นส่วนหลักของสินค้าและวัดได้ว่าใช้ต่อหน่วยเท่าไร เช่น แป้ง เนย เมล็ดกาแฟ บรรจุภัณฑ์ที่เป็นส่วนของสินค้า (แก้ว ถุงซิป)|Direct materials are the main inputs you can measure per unit: flour, butter, coffee beans, and packaging that is part of the product (cups, zip bags).'),fx('ต้นทุนวัตถุดิบต่อหน่วย = (ราคาซื้อ ÷ ปริมาณที่ซื้อ) × ปริมาณที่ใช้ ÷ (1 − %สูญเสีย)|Material cost per unit = (price paid ÷ qty bought) × qty used ÷ (1 − waste %)'),p_('ตัวอย่าง: กล้วยดิบ 15 บาท/กก. ใช้ 400 กรัม เปลือกทิ้ง 35% → 15 ÷ 1,000 × 400 ÷ 0.65 = 9.23 บาท|Example: raw bananas ฿15/kg, 400 g used, 35% peel lost → 15 ÷ 1,000 × 400 ÷ 0.65 = ฿9.23'),p_('"เวลาที่ใช้ต่อหน่วย" ใช้กระจายค่าแรงและค่าใช้จ่ายการผลิตให้สินค้าแต่ละชนิด สินค้าที่ใช้เวลามากจะรับต้นทุนมากกว่า|“Time per unit” spreads labor and overhead across products; products that take longer carry more cost.')].join(''),
+  merch:[p_('ต้นทุนสินค้าของกิจการซื้อมาขายไป = ราคาซื้อ − ส่วนลดรับ + ค่าใช้จ่ายที่ทำให้สินค้าพร้อมขาย เช่น ค่าขนส่งเข้า ค่าน้ำมันไปรับสินค้า (ตามมาตรฐานการรายงานทางการเงิน เรื่องสินค้าคงเหลือ ต้นทุนในการซื้อรวมค่าขนส่งและค่าใช้จ่ายที่เกี่ยวข้องโดยตรง)|For a merchandiser, item cost = purchase price − discounts + costs to make it ready for sale, such as freight-in and fuel to collect stock (under inventory accounting standards, cost of purchase includes transport and directly attributable costs).'),fx('ต้นทุนซื้อต่อหน่วย = ราคาซื้อ × (1 − %ส่วนลดรับ) ÷ (1 − %เสียหาย/สูญหาย)|Purchase cost per unit = price × (1 − discount %) ÷ (1 − loss %)'),p_('% เสียหาย/สูญหาย เช่น ไข่แตก สินค้าหมดอายุ ลูกค้าตีกลับ ทำให้ต้นทุนต่อชิ้นที่ขายได้สูงขึ้น|Loss % (broken eggs, expired goods, returns) raises the cost of each unit you actually sell.')].join(''),
+  svc:[p_('วัสดุสิ้นเปลืองทางตรงคือวัสดุที่ใช้กับลูกค้าแต่ละครั้งและวัดได้ เช่น น้ำมันนวด ฟิล์มกระจก ค่าซักผ้าต่อชุด|Direct supplies are measurable items used on each customer: massage oil, screen film, laundry per set.'),p_('"เวลาที่ใช้ต่อครั้ง" สำคัญที่สุดในธุรกิจบริการ เพราะใช้กระจายค่าแรงผู้ให้บริการและค่าใช้จ่ายในการให้บริการ|“Time per job” matters most in services: it spreads service labor and service overhead.'),p_('ค่าใช้จ่ายขายต่อหน่วยรวมค่าประกันเคลมงานได้ เช่น ถ้าเปลี่ยนแบต 100 งาน เคลม 2 งาน งานละ 1,000 บาท → กันไว้งานละ 20 บาท|Per-unit selling cost can include a warranty reserve: if 2 of 100 battery jobs are re-done at ฿1,000 each, reserve ฿20 per job.')].join('')}[t];
+ return `<section class="card"><h2>${esc(lb('prodStep'))}</h2><p class="lead">${esc(pk('เพิ่มได้ไม่จำกัด กรอกปริมาณขายต่อเดือนให้ใกล้ความจริง เพราะใช้กระจายค่าใช้จ่ายคงที่|Add as many as you need. Enter realistic monthly volumes: they spread the fixed costs.'))}</p></section>
+ ${LEARN(lb('dm'),lt)}
+ <div class="row noprint"><button class="btn p" data-act="add-prod">+ ${esc(pk('เพิ่ม|Add'))}${esc(lb('item'))}</button><span class="note">${S.products.length} ${esc(pk('รายการ|items'))}</span><button class="btn s" data-act="openall">${esc(pk('เปิดทั้งหมด|Expand all'))}</button><button class="btn s" data-act="closeall">${esc(pk('ปิดทั้งหมด|Collapse all'))}</button></div>
+ ${S.products.map((p,pi)=>{const b=`products.${pi}.`;return`<details class="prod" data-pi="${pi}"${openP.has(pi)?' open':''}><summary><strong>${esc(p.n||pk('(ยังไม่ตั้งชื่อ)|(untitled)'))}</strong>${C('sum:'+pi,'sumln')}</summary><div class="pbody">
+ <div class="g2">${FLD(lb('item')+pk(' (ชื่อ)| name'),TI(b+'n',p.n))}${FLD('หน่วยนับ|Unit',TI(b+'unit',p.unit,{ph:pk('ชิ้น แก้ว ครั้ง|pc, cup, session')}))}
+ ${FLD('ปริมาณขายต่อเดือน|Units sold per month',NI(b+'vol',p.vol))}
+ ${t!=='merch'?FLD(t==='svc'?'เวลาที่ใช้ต่อครั้ง (นาที)|Time per job (minutes)':'เวลาที่ใช้ผลิตต่อหน่วย (นาที)|Production time per unit (minutes)',NI(b+'time',p.time),'คิดรวมเวลาเตรียมและเก็บล้าง เฉลี่ยต่อหน่วย|Include prep and clean-up, averaged per unit'):''}
+ ${FLD('ค่าใช้จ่ายขายต่อหน่วย (บาท)|Selling cost per unit (฿)',NI(b+'vs',p.vs,{ph:'0'}),'ถุงหิ้ว กล่องส่ง ค่าส่ง ค่าประกันเคลม|Carry bags, shipping boxes, delivery, warranty')}
+ ${FLD('ราคาคู่แข่ง (บาท)|Competitor price (฿)',NI(b+'comp',p.comp,{ph:'0'}))}
+ ${FLD('กำไรเฉพาะรายการนี้ (%)|Profit % for this item',NI(b+'k',p.k,{ph:pk('ใช้ค่ากลาง |Default ')+num(S.pricing.k)+'%'}),'เว้นว่างเพื่อใช้ค่ากลางในหน้าตั้งราคา|Leave blank to use the default on the pricing page')}</div>
+ ${t==='merch'?`<div class="g2">${FLD('ราคาซื้อต่อหน่วย (บาท)|Purchase price per unit (฿)',NI(b+'buy',p.buy))}${FLD('ส่วนลดรับ (%)|Purchase discount (%)',NI(b+'disc',p.disc,{ph:'0'}))}${FLD('เสียหาย/สูญหาย (%)|Loss / breakage (%)',NI(b+'loss',p.loss,{ph:'0'}))}</div><div class="tot"><span>${esc(lb('dm'))}</span><b>${C('dm:'+pi)}</b></div>`:matTable(pi,p)}
+ <div class="row noprint"><button class="btn s" data-act="dup-prod:${pi}">${esc(pk('คัดลอกรายการนี้|Duplicate'))}</button><button class="btn s" data-act="del-prod:${pi}">${esc(pk('ลบรายการนี้|Delete'))}</button></div>
+ </div></details>`}).join('')}${nextPrev()}`}
+
+function vLabor(){
+ const t=T();
+ const clsO=t==='merch'?[['moh','จัดซื้อ รับสินค้า|Purchasing & receiving'],['sga','ขาย บริหาร บัญชี|Selling & admin']]:[['dl',t==='svc'?'ทางตรง: ให้บริการลูกค้า|Direct: serves customers':'ทางตรง: ลงมือผลิตสินค้า|Direct: makes products'],['moh',t==='svc'?'สนับสนุนงานบริการ|Supports the service':'ทางอ้อมฝ่ายผลิต (คุมงาน ทำความสะอาด)|Indirect production (supervise, clean)'],['sga','ขาย บริหาร บัญชี|Selling & admin']];
+ const roleO=[['owner','เจ้าของ|Owner'],['family','ครอบครัวช่วยงาน|Family helper'],['emp','ลูกจ้าง (ประกันสังคม)|Employee (insured)']];
+ const noOwner=!S.people.some(x=>x.role==='owner'&&num(x.pay)>0);
+ return `<section class="card"><h2>${esc(pk('ค่าแรง รวมค่าแรงของตัวคุณเอง|Labor, including your own'))}</h2><p class="lead">${esc(pk('ใส่ทุกคนที่ทำงานในธุรกิจ รวมเจ้าของและคนในครอบครัวที่ช่วยงาน แม้จะไม่ได้จ่ายเงินจริง|List everyone who works in the business, including you and unpaid family helpers.'))}</p></section>
+ ${noOwner?`<div class="alert">${esc(pk('ยังไม่มีค่าแรงของเจ้าของ: ถ้าไม่คิด ราคาที่ได้จะต่ำเกินไป และ "กำไร" ที่เห็นคือค่าแรงของคุณเอง|No owner wage yet. Without it your price will be too low and the “profit” you see is really your own pay.'))}</div>`:''}
+ ${LEARN(lb('dl'),[p_(t==='merch'?'กิจการซื้อมาขายไปไม่มีค่าแรงงานทางตรง ค่าแรงคนขายและบริหารเป็นค่าใช้จ่ายขายและบริหาร ส่วนคนที่ทำหน้าที่จัดซื้อ รับสินค้า ถือเป็นต้นทุนจัดหาสินค้า|Merchandisers have no direct labor. Sales and admin pay is a selling and administrative expense; staff who purchase and receive goods are part of procurement cost.':'ค่าแรงงานทางตรงคือค่าแรงของคนที่ลงมือผลิตหรือให้บริการโดยตรง ค่าแรงคนคุมงานหรือทำความสะอาดฝ่ายผลิตเป็นค่าใช้จ่ายการผลิต ค่าแรงคนขายและบัญชีเป็นค่าใช้จ่ายขายและบริหาร|Direct labor is pay for people who make the product or serve the customer. Supervisors or cleaners in production are overhead; sales and bookkeeping staff are selling and administrative expenses.'),
+  t!=='merch'?fx('อัตราค่าแรงต่อชั่วโมง = ค่าแรงทางตรงรวมต่อเดือน ÷ ชั่วโมงทำงานที่ใช้ผลิตทั้งเดือน (Σ เวลาต่อหน่วย × ปริมาณ ÷ 60)|Labor rate per hour = total monthly direct labor ÷ total production hours (Σ minutes per unit × volume ÷ 60)'):'',
+  p_('แอปนี้กระจายค่าแรงทางตรงทั้งเดือนเข้าสินค้าตามเวลาที่ใช้ เพื่อให้ราคาขายครอบคลุมค่าแรงทั้งหมด รวมช่วงเวลาที่รอลูกค้าด้วย|The app spreads the whole month’s direct labor over products by time used, so prices cover all wages, including idle time waiting for customers.'),
+  p_('ประกันสังคม: นายจ้างสมทบ 5% ของค่าจ้าง โดยค่าจ้างที่ใช้คำนวณมีเพดาน (ปรับได้ในช่องด้านล่าง โปรดตรวจสอบเพดานล่าสุดกับสำนักงานประกันสังคม)|Social security: the employer pays 5% of wages up to a wage ceiling (editable below; check the current ceiling with the Social Security Office).')].join(''))}
+ <section class="card"><div class="tw"><table class="stack"><thead><tr><th>${esc(pk('ชื่อ / หน้าที่|Name / job'))}</th><th>${esc(pk('สถานะ|Status'))}</th><th>${esc(pk('ประเภทค่าแรง|Labor type'))}</th><th class="n">${esc(pk('ค่าแรงต่อเดือน|Pay per month'))}</th><th class="n">${esc(pk('ประกันสังคม (นายจ้าง)|Social security (employer)'))}</th><th class="n">${esc(pk('รวมต่อเดือน|Total / month'))}</th><th></th></tr></thead><tbody>
+ ${S.people.map((x,i)=>{const b=`people.${i}.`;return`<tr><td>${TI(b+'n',x.n)}</td><td>${SEL(b+'role',x.role,roleO,{re:1})}</td><td>${SEL(b+'cls',clsOf(x),clsO,{re:1})}</td><td>${NI(b+'pay',x.pay)}</td><td><div class="row" style="flex-wrap:nowrap">${NI(b+'ss',x.ss,{ph:'0'})}${x.role==='emp'?`<button class="btn s" data-act="ss5:${i}" title="5%">5%</button>`:''}</div></td><td class="n">${C('pay:'+i)}</td><td><button class="btn x" data-act="del:people:${i}" aria-label="${esc(pk('ลบ|Delete'))}">✕</button></td></tr>`}).join('')}
+ </tbody></table></div>
+ <div class="row" style="margin-top:10px"><button class="btn s" data-act="add-person">+ ${esc(pk('เพิ่มคน|Add person'))}</button></div>
+ <div class="g2" style="margin-top:14px">${FLD('เพดานค่าจ้างประกันสังคม (บาท/เดือน)|Social security wage ceiling (฿/month)',NI('ssCap',S.ssCap))}
+ ${FLD('ค่าแรงขั้นต่ำต่อวันอ้างอิง|Reference minimum wage / day','<div class="note" style="padding-top:8px">'+esc(pk('ประมาณ 337–400 บาท/วัน ตามจังหวัด × 26 วัน ≈ 8,800–10,400 บาท/เดือน|About ฿337–400/day by province × 26 days ≈ ฿8,800–10,400/month'))+'</div>')}</div>
+ <div class="st" style="margin-top:14px">${t!=='merch'?`<div><span>${esc(lb('dl'))}</span><b>${C('tot:dl')}</b></div>`:''}<div><span>${esc(pk('ค่าแรงที่เป็น|Labor in '))}${esc(lb('oh'))}</span><b>${C('tot:ohStaff')}</b></div><div><span>${esc(pk('ค่าแรงขายและบริหาร|Selling & admin labor'))}</span><b>${C('tot:sgaStaff')}</b></div>${t!=='merch'?`<div class="s"><span>${esc(pk('ชั่วโมงที่ใช้ผลิตทั้งเดือน → อัตราค่าแรงต่อชั่วโมง|Production hours per month → labor rate per hour'))}</span><b>${C('rate:dl')}</b></div>`:''}</div>
+ </section>${nextPrev()}`}
+
+function itemsTable(list){const L2=S[list];const other=list==='oh'?pk('ขายและบริหาร|Selling & admin'):lb('oh');return`<div class="help"><dl>
+ <dt>${esc(pk('จำนวนเงินต่อเดือน|Amount per month'))}</dt><dd>${esc(pk('ยอดเต็มของบิลหรือค่าใช้จ่ายนั้นต่อเดือน ถ้าจ่ายเป็นรายปีให้หาร 12|The full monthly bill or cost. If you pay yearly, divide by 12.'))}</dd>
+ <dt>${esc(pk('% ที่นับเป็นของธุรกิจ (หมวดนี้)|% counted here'))}</dt><dd>${esc(pk('สัดส่วนของยอดนั้นที่เป็นค่าใช้จ่ายของธุรกิจในหมวดนี้ แอปนับต้นทุน = จำนวนเงิน × % ถ้าเป็นค่าใช้จ่ายของธุรกิจทั้งหมดให้ใส่ 100|The share of that amount that belongs to the business in this category. Counted cost = amount × %. If it is all business, enter 100.'))}</dd>
+ <dt>${esc(pk('ใช้ได้ 2 แบบ|Two ways to use it'))}</dt><dd>${esc(pk('(1) แยกส่วนที่ใช้ส่วนตัวออก: บิลค่าไฟบ้าน 4,500 บาท ใช้ทำธุรกิจ 70% → ใส่ 70 นับเป็นต้นทุน 3,150 บาท  (2) แบ่งบิลเดียวให้สองหมวด: ค่าเช่าห้องแถว 6,000 บาท ใช้ผลิต 70% หน้าร้าน 30% → ใส่รายการนี้ 2 ครั้ง ที่หน้า '+lb('oh')+' 70 และที่หน้าขายและบริหาร 30|(1) Remove personal use: a ฿4,500 home power bill, 70% for the business → enter 70, counted ฿3,150. (2) Split one bill between two categories: ฿6,000 shophouse rent, 70% workshop and 30% storefront → enter it twice: 70 on the '+lb('oh')+' page and 30 on the Selling & admin page.'))}</dd></dl></div>
+ <div class="tw"><table class="stack"><thead><tr><th>${esc(pk('รายการ|Item'))}</th><th class="n">${esc(pk('จำนวนเงินต่อเดือน|Amount per month'))}</th><th class="n">${esc(pk('% ที่นับเป็นของธุรกิจ (หมวดนี้)|% counted here'))}</th><th class="n">${esc(pk('นับเป็นต้นทุน|Counted'))}</th><th></th></tr></thead><tbody>
+ ${L2.map((e,i)=>{const b=`${list}.${i}.`;return`<tr><td>${TI(b+'n',e.n)}</td><td>${NI(b+'amt',e.amt)}</td><td>${NI(b+'pct',e.pct)}</td><td class="n">${C(`it:${list}:${i}`)}</td><td><button class="btn x" data-act="del:${list}:${i}" aria-label="${esc(pk('ลบ|Delete'))}">✕</button></td></tr>`}).join('')||`<tr><td colspan="5" class="note">${esc(pk('ยังไม่มีรายการ|No items yet'))}</td></tr>`}
+ </tbody></table></div><div class="row" style="margin-top:10px"><button class="btn s" data-act="add-item:${list}">+ ${esc(pk('เพิ่มรายการ|Add item'))}</button></div>`}
+function vOverhead(){
+ const t=T();
+ const allocO=t==='merch'?[['dm','มูลค่าการซื้อ (แนะนำ)|Purchase value (recommended)'],['units','จำนวนหน่วย|Number of units']]:[['time','เวลาที่ใช้ (แนะนำ)|Time used (recommended)'],['units','จำนวนหน่วย|Number of units'],['dm',`${lb('dm')}|${lb('dm')}`]];
+ return `<section class="card"><h2>${esc(lb('oh'))}</h2><p class="lead">${esc(pk(t==='merch'?'ค่าใช้จ่ายที่ทำให้สินค้าพร้อมขาย เช่น ค่าขนส่งเข้า ค่าน้ำมันไปรับสินค้า ค่าแรงคนรับสินค้า|Costs to get goods ready for sale: freight-in, fuel to collect stock, receiving staff.':t==='svc'?'ค่าใช้จ่ายของพื้นที่และอุปกรณ์ที่ใช้ให้บริการ ที่ไม่ใช่วัสดุทางตรงและค่าแรงทางตรง|Costs of the space and equipment used to serve customers, other than direct supplies and labor.':'ต้นทุนการผลิตทุกอย่างที่ไม่ใช่วัตถุดิบทางตรงและค่าแรงทางตรง|All production costs other than direct materials and direct labor.'))}</p></section>
+ ${LEARN(lb('oh'),[p_('ตัวอย่าง: ค่าไฟและน้ำของส่วนผลิต ค่าแก๊ส ค่าเช่าพื้นที่ผลิต วัสดุทางอ้อม ค่าซ่อมบำรุง และค่าเสื่อมราคาเครื่องมือ ถ้าบิลเดียวใช้ทั้งบ้านและธุรกิจ ให้ใส่ % เฉพาะส่วนธุรกิจ|Examples: production power and water, gas, workshop rent, indirect materials, maintenance and equipment depreciation. If one bill covers home and business, enter only the business %.'),fx('ค่าเสื่อมราคาต่อเดือน (วิธีเส้นตรง) = (ราคาทุน − มูลค่าซาก) ÷ (อายุการใช้งาน (ปี) × 12)|Monthly depreciation (straight-line) = (cost − salvage value) ÷ (useful life in years × 12)'),p_('ตัวอย่าง: เครื่องชงกาแฟ 85,000 บาท ขายต่อได้ 10,000 บาท ใช้ 5 ปี → (85,000 − 10,000) ÷ 60 = 1,250 บาทต่อเดือน|Example: an ฿85,000 espresso machine resold for ฿10,000 after 5 years → (85,000 − 10,000) ÷ 60 = ฿1,250 a month.'),fx('อัตราปันส่วน = ค่าใช้จ่ายรวมต่อเดือน ÷ ฐานปันส่วนรวม (เช่น นาทีที่ใช้ผลิตทั้งเดือน)|Allocation rate = total monthly cost ÷ total allocation base (e.g. production minutes per month)'),p_('อุปกรณ์และค่าน้ำมันกรอกที่หน้านี้ที่เดียว ส่วนที่ไม่ได้ใช้ผลิตหรือขับไปส่งของ แอปจะย้ายไปเป็นค่าใช้จ่ายขายและบริหารให้อัตโนมัติ|Enter equipment and fuel here once; the share not used in production, and delivery trips, move to selling and admin expenses automatically.')].join(''))}
+ <section class="card"><h3>${esc(pk('ค่าใช้จ่ายรายเดือน|Monthly expenses'))}</h3>${itemsTable('oh')}</section>
+ <section class="card"><h3>${esc(pk('อุปกรณ์และค่าเสื่อมราคา (ทุกอุปกรณ์ของธุรกิจ)|Equipment & depreciation (all business equipment)'))}</h3>
+ <div class="help"><p>${esc(pk('อุปกรณ์ใช้ได้หลายปี จึงไม่นับราคาทั้งก้อนเป็นต้นทุนของเดือนเดียว แต่เฉลี่ยเป็น "ค่าเสื่อมราคา" ทุกเดือนตลอดอายุการใช้งาน เพื่อให้ราคาขายเก็บเงินคืนไว้ซื้อเครื่องใหม่|Equipment lasts for years, so its price is not charged to one month. It is spread as monthly “depreciation” over its life, so your prices recover the money to replace it.'))}</p><dl>
+ <dt>${esc(pk('ราคาทุน|Cost'))}</dt><dd>${esc(pk('ราคาที่จ่ายซื้ออุปกรณ์ รวมค่าขนส่งและค่าติดตั้งจนพร้อมใช้งาน|What you paid, including delivery and installation until it is ready to use.'))}</dd>
+ <dt>${esc(pk('มูลค่าซาก|Salvage value'))}</dt><dd>${esc(pk('ราคาที่คาดว่าจะขายต่อได้เมื่อเลิกใช้ ถ้าไม่แน่ใจหรือขายไม่ได้ ใส่ 0|What you expect to sell it for when you stop using it. If unsure or worthless, enter 0.'))}</dd>
+ <dt>${esc(pk('อายุการใช้งาน (ปี)|Useful life (years)'))}</dt><dd>${esc(pk('จำนวนปีที่คาดว่าจะใช้งานในธุรกิจได้จริง เช่น คอมพิวเตอร์และมือถือ 3–4 ปี เครื่องใช้ไฟฟ้าและเฟอร์นิเจอร์ 5 ปี รถยนต์ 5–8 ปี|How many years you expect to use it in the business, e.g. computers and phones 3–4 years, appliances and furniture 5, vehicles 5–8.'))}</dd>
+ <dt>${esc(lb('prodPct'))}</dt><dd>${esc(pk('สัดส่วนที่อุปกรณ์นี้ใช้กับ'+pk(LB.prodWord[T()])+' ส่วนที่เหลือแอปจะนับเป็นค่าใช้จ่ายขายและบริหารให้เอง เช่น เตาอบ ใส่ 100 / โต๊ะเก้าอี้ลูกค้าหรือคอมพิวเตอร์ทำบัญชี ใส่ 0 / รถที่ใช้ไปซื้อวัตถุดิบ 30% และส่งของ 70% ใส่ 30|The share used for '+pk(LB.prodWord[T()])+'; the rest is counted as selling & admin automatically. E.g. oven 100; customer furniture or bookkeeping computer 0; a car used 30% to buy materials and 70% to deliver → 30.'))}</dd></dl>
+ <div class="fx">${esc(pk('ตัวอย่าง: เครื่องชงกาแฟ ราคาทุน 85,000 มูลค่าซาก 10,000 อายุ 5 ปี → (85,000 − 10,000) ÷ (5 × 12) = 1,250 บาทต่อเดือน|Example: espresso machine, cost 85,000, salvage 10,000, 5 years → (85,000 − 10,000) ÷ (5 × 12) = ฿1,250 a month'))}</div></div>
+ <div class="tw"><table class="stack"><thead><tr><th>${esc(pk('อุปกรณ์|Equipment'))}</th><th class="n">${esc(pk('ราคาทุน|Cost'))}</th><th class="n">${esc(pk('มูลค่าซาก|Salvage'))}</th><th class="n">${esc(pk('อายุ (ปี)|Life (yrs)'))}</th><th class="n">${esc(lb('prodPct'))}</th><th class="n">${esc(pk('ค่าเสื่อม/เดือน|Depr./month'))}</th><th></th></tr></thead><tbody>
+ ${S.assets.map((a,i)=>{const b=`assets.${i}.`;return`<tr><td>${TI(b+'n',a.n)}</td><td>${NI(b+'cost',a.cost)}</td><td>${NI(b+'salv',a.salv,{ph:'0'})}</td><td>${NI(b+'life',a.life)}</td><td>${NI(b+'prod',a.prod)}</td><td class="n">${C('dep:'+i)}</td><td><button class="btn x" data-act="del:assets:${i}" aria-label="${esc(pk('ลบ|Delete'))}">✕</button></td></tr>`}).join('')||`<tr><td colspan="7" class="note">${esc(pk('ยังไม่มีอุปกรณ์|No equipment yet'))}</td></tr>`}
+ </tbody></table></div><div class="row" style="margin-top:10px"><button class="btn s" data-act="add-asset">+ ${esc(pk('เพิ่มอุปกรณ์|Add equipment'))}</button></div></section>
+ <section class="card"><h3>${esc(pk('ค่าน้ำมันรถ|Vehicle fuel'))}</h3><p class="note">${esc(pk('บาทต่อกิโลเมตร ≈ ราคาน้ำมันต่อลิตร ÷ กิโลเมตรต่อลิตร เช่น 33 ÷ 13 ≈ 2.5|Baht per km ≈ fuel price per litre ÷ km per litre, e.g. 33 ÷ 13 ≈ 2.5'))}</p>
+ <div class="tw"><table class="stack"><thead><tr><th>${esc(pk('เที่ยวรถ|Trip'))}</th><th>${esc(pk('วัตถุประสงค์|Purpose'))}</th><th class="n">${esc(pk('เที่ยว/เดือน|Trips/month'))}</th><th class="n">${esc(pk('กม./เที่ยว (ไปกลับ)|Km/trip (round)'))}</th><th class="n">${esc(pk('บาท/กม.|฿/km'))}</th><th class="n">${esc(pk('ต่อเดือน|Per month'))}</th><th></th></tr></thead><tbody>
+ ${S.fuel.map((f,i)=>{const b=`fuel.${i}.`;return`<tr><td>${TI(b+'n',f.n)}</td><td>${SEL(b+'use',f.use,[['buy',t==='merch'?'ไปซื้อ/รับสินค้า → ต้นทุนสินค้า|Buy stock → item cost':'ไปซื้อวัตถุดิบ → ต้นทุนผลิต|Buy materials → product cost'],['sell','ไปส่งของ/พบลูกค้า → ค่าใช้จ่ายขาย|Deliver / sales → selling expense']])}</td><td>${NI(b+'trips',f.trips)}</td><td>${NI(b+'km',f.km)}</td><td>${NI(b+'bpk',f.bpk)}</td><td class="n">${C('fuel:'+i)}</td><td><button class="btn x" data-act="del:fuel:${i}" aria-label="${esc(pk('ลบ|Delete'))}">✕</button></td></tr>`}).join('')||`<tr><td colspan="7" class="note">${esc(pk('ยังไม่มีรายการ|No trips yet'))}</td></tr>`}
+ </tbody></table></div><div class="row" style="margin-top:10px"><button class="btn s" data-act="add-fuel">+ ${esc(pk('เพิ่มเที่ยวรถ|Add trip'))}</button></div></section>
+ <section class="card"><h3>${esc(pk('สรุปและเกณฑ์การปันส่วน|Total and allocation base'))}</h3>
+ <div class="st"><div class="i"><span>${esc(pk('ค่าใช้จ่ายรายเดือน|Monthly expenses'))}</span><b>${C('tot:ohItems')}</b></div><div class="i"><span>${esc(pk('ค่าเสื่อมราคา (ส่วนนี้)|Depreciation (this part)'))}</span><b>${C('tot:ohDep')}</b></div><div class="i"><span>${esc(pk('ค่าน้ำมัน (ไปซื้อ)|Fuel (buying trips)'))}</span><b>${C('tot:ohFuel')}</b></div><div class="i"><span>${esc(pk('ค่าแรง (จากหน้าค่าแรง)|Staff (from Labor)'))}</span><b>${C('tot:ohStaff')}</b></div><div class="s"><span>${esc(lb('oh'))} ${esc(pk('รวมต่อเดือน|per month'))}</span><b>${C('tot:oh')}</b></div></div>
+ <div class="g2" style="margin-top:12px">${FLD('ปันส่วนเข้าแต่ละรายการตาม|Allocate to items by',SEL('alloc.oh',S.alloc.oh==='time'&&t==='merch'?'dm':S.alloc.oh,allocO))}</div>
+ ${allocHelp('oh')}</section>${nextPrev()}`}
+const AOPT={time:['เวลาที่ใช้|Time used','สินค้าที่ใช้เวลาผลิตหรือให้บริการนานกว่า รับค่าใช้จ่ายมากกว่า เหมาะเมื่อค่าใช้จ่ายเกิดตามเวลาทำงาน เช่น ค่าไฟ ค่าเช่า ค่าเสื่อมเครื่องมือ (แนะนำสำหรับกิจการผลิตและบริการ)|Items that take longer to make or serve carry more. Best when costs follow working time: power, rent, tool depreciation (recommended for manufacturing and services).','นาที|minutes'],
+ units:['จำนวนหน่วย|Number of units','ทุกหน่วยรับค่าใช้จ่ายเท่ากัน ง่ายที่สุด เหมาะเมื่อสินค้าแต่ละชนิดใช้เวลาและทรัพยากรใกล้เคียงกัน|Every unit carries the same amount. Simplest; fits when items use similar time and resources.','หน่วย|units'],
+ dm:['ต้นทุนวัตถุดิบ / มูลค่าซื้อ|Material cost / purchase value','รายการที่วัตถุดิบหรือราคาซื้อแพงกว่า รับค่าใช้จ่ายมากกว่า เหมาะเมื่อค่าใช้จ่ายสัมพันธ์กับมูลค่าของ เช่น ค่าขนส่งเข้า ค่าจัดเก็บ (แนะนำสำหรับกิจการซื้อมาขายไป)|Items with costlier materials or purchases carry more. Fits costs tied to value, such as freight-in and storage (recommended for merchandisers).','บาท|baht'],
+ cost:['สัดส่วนต้นทุนผลิต / ต้นทุนสินค้า|Share of product cost','รายการที่มีต้นทุนต่อหน่วยสูงกว่า รับค่าใช้จ่ายขายและบริหารมากกว่า สมเหตุสมผลเพราะสินค้าราคาสูงมักต้องใช้ความพยายามขายและบริหารมากกว่า (แนะนำ)|Items with a higher unit cost carry more selling & admin, since pricier items usually take more effort to sell and manage (recommended).','บาท|baht']};
+function allocHelp(kind){const opts=kind==='sga'?['cost','units']:T()==='merch'?['dm','units']:['time','units','dm'];
+ return `<div class="help" style="margin-top:12px"><p><b>${esc(pk('ตัวเลือกแต่ละแบบหมายถึงอะไร|What each option means'))}</b> ${esc(pk('ค่าใช้จ่ายนี้ใช้ร่วมกันหลายรายการ จึงต้องแบ่ง (ปันส่วน) ให้แต่ละรายการตามเกณฑ์ที่สมเหตุสมผล|These costs are shared by several items, so they are divided (allocated) using a sensible base.'))}</p>
+ <dl>${opts.map(o=>`<dt>${esc(pk(AOPT[o][0]))}</dt><dd>${esc(pk(o==='dm'&&kind==='oh'&&T()!=='merch'?AOPT.dm[1]:AOPT[o][1]))}</dd>`).join('')}</dl>
+ ${fx('อัตราปันส่วน = ค่าใช้จ่ายรวมต่อเดือน ÷ ฐานรวมของทุกรายการ → แต่ละรายการได้รับ = อัตรา × ฐานของรายการนั้น ÷ ปริมาณ|Allocation rate = total monthly cost ÷ total base of all items → each item gets rate × its base ÷ its volume')}
+ <div data-c="h:alloc:${kind}"></div></div>`}
+
+function vSelling(){
+ return `<section class="card"><h2>${esc(pk('ค่าใช้จ่ายในการขายและบริหาร|Selling & administrative expenses'))}</h2><p class="lead">${esc(pk('ค่าใช้จ่ายเพื่อขายของและบริหารกิจการ เช่น โฆษณา ค่าส่ง ค่าโทรศัพท์ ค่าทำบัญชี ค่าแรงคนขาย|Costs to sell and run the business: ads, delivery, phone, bookkeeping, sales staff.'))}</p></section>
+ ${LEARN('ต้นทุนงวดเวลา กับ การตั้งราคา|Period costs and pricing',[p_('ทางบัญชีการเงิน ค่าใช้จ่ายขายและบริหารเป็นต้นทุนงวดเวลา (Period cost) บันทึกเป็นค่าใช้จ่ายในงวดที่เกิด ไม่รวมในต้นทุนสินค้า แต่ในการตั้งราคา ราคาขายต้องครอบคลุมด้วย (ต้นทุนเต็ม หรือ Full cost) มิฉะนั้นจะมีกำไรขั้นต้นแต่ขาดทุนสุทธิ|In financial accounting, selling and administrative expenses are period costs: expensed when incurred, not part of product cost. For pricing they must still be covered (full cost), or you can earn a gross profit yet make a net loss.'),fx('ราคาขาย = (ต้นทุนเต็ม + กำไรก่อนภาษี) ÷ (1 − %ค่าธรรมเนียม)|Price = (full cost + pre-tax profit) ÷ (1 − fee %)'),p_('ตัวอย่าง: ต้นทุน 60 บาท อยากได้กำไร 20 บาท GP 30% → ถ้าบวก 30% เข้าไปตรงๆ ได้ 104 บาท แต่แพลตฟอร์มหักไป 31.2 บาท เหลือ 72.8 บาท ไม่ถึง 80 บาท ราคาที่ถูกต้องคือ 80 ÷ 0.70 = 114.29 บาท|Example: cost ฿60, desired profit ฿20, 30% GP. Adding 30% gives ฿104, but the platform keeps ฿31.20, leaving ฿72.80, short of ฿80. The right price is 80 ÷ 0.70 = ฿114.29.')].join(''))}
+ <section class="card"><h3>${esc(pk('ค่าใช้จ่ายรายเดือน|Monthly expenses'))}</h3>${itemsTable('sga')}</section>
+ <section class="card"><h3>${esc(pk('ค่าธรรมเนียมที่คิดเป็น % ของราคาขาย|Fees charged as a % of price'))}</h3><div class="g2">
+ ${FLD('GP แพลตฟอร์ม / ร้านฝากขาย (%)|Platform GP / consignment (%)',NI('fees.plat',S.fees.plat,{ph:'0'}),'ถ้าขายหลายช่องทาง ใส่ค่าเฉลี่ยถ่วงน้ำหนัก เช่น ขายผ่านแอป 1 ใน 3 × GP 30% = 10%|With several channels use a weighted average, e.g. 1/3 via an app × 30% GP = 10%')}
+ ${FLD('ค่าธรรมเนียมรับชำระเงิน (%)|Payment fees (%)',NI('fees.card',S.fees.card,{ph:'0'}),'บัตรเครดิต ระบบชำระเงินของร้านค้าออนไลน์|Credit cards, marketplace payment fees')}</div></section>
+ <section class="card"><h3>${esc(pk('สรุปและเกณฑ์การปันส่วน|Total and allocation base'))}</h3>
+ <div class="st"><div class="i"><span>${esc(pk('ค่าใช้จ่ายรายเดือน|Monthly expenses'))}</span><b>${C('tot:sgaItems')}</b></div><div class="i"><span>${esc(pk('ค่าแรงขายและบริหาร|Selling & admin staff'))}</span><b>${C('tot:sgaStaff')}</b></div><div class="i"><span>${esc(pk('ค่าเสื่อมราคาอุปกรณ์สำนักงาน/หน้าร้าน|Depreciation, office & shop equipment'))}</span><b>${C('tot:sgaDep')}</b></div><div class="i"><span>${esc(pk('ค่าน้ำมัน (ส่งของ)|Fuel (delivery trips)'))}</span><b>${C('tot:sgaFuel')}</b></div><div class="s"><span>${esc(pk('ค่าใช้จ่ายขายและบริหารคงที่ต่อเดือน|Fixed selling & admin per month'))}</span><b>${C('tot:sga')}</b></div></div>
+ <p class="note">${esc(pk('ยังไม่รวมค่าใช้จ่ายขายต่อหน่วยและค่าธรรมเนียม % ซึ่งคิดตามยอดขาย|Per-unit selling costs and % fees are added per sale.'))}</p>
+ <div class="g2" style="margin-top:12px">${FLD('ปันส่วนเข้าแต่ละรายการตาม|Allocate to items by',SEL('alloc.sga',S.alloc.sga,[['cost','สัดส่วนต้นทุนผลิต/ต้นทุนสินค้า (แนะนำ)|Share of product cost (recommended)'],['units','จำนวนหน่วย|Number of units']]))}</div>
+ ${allocHelp('sga')}</section>${nextPrev()}`}
+
+function vCheck(){
+ const sc=chkScore();
+ return `<section class="card"><h2>${esc(pk('ตรวจต้นทุนที่มักลืม|Forgotten-cost check'))}</h2><p class="lead">${esc(pk('เจ้าของกิจการมือใหม่มักลืมรายการเหล่านี้ ทำเครื่องหมายว่ารวมแล้ว หรือไม่มีค่าใช้จ่ายนี้จริง|New owners often miss these. Mark each as included, or as not applicable to you.'))}</p>
+ <div class="row" style="margin-top:12px"><div class="meter" style="flex:1"><i style="width:${sc/CHK.length*100}%"></i></div><b>${sc}/${CHK.length}</b></div></section>
+ <div class="chk">${CHK.map(c=>{const s=chkState(c),au=c.auto&&c.auto();return`<div class="ci ${s}"><div class="ic">${s==='done'?'✓':s==='na'?'–':'!'}</div><div><h3>${esc(pk(c.t))}</h3><p>${esc(pk(c.d))}</p><div class="row">${au?`<span class="pill">${esc(pk('ตรวจพบในข้อมูลแล้ว|Found in your data'))}</span>`:`<button class="btn s${s==='done'?' g':''}" data-act="chk:${c.k}:done">${esc(pk('รวมไว้แล้ว|Included'))}</button><button class="btn s" data-act="chk:${c.k}:na">${esc(pk('ไม่มีค่าใช้จ่ายนี้|Not applicable'))}</button>`}${c.add?`<button class="btn s" data-act="qadd:${c.k}">+ ${esc(pk('เพิ่มรายการนี้|Add this item'))}</button>`:''}<button class="btn s" data-act="go:${c.go}">${esc(pk('ไปที่หน้ากรอก|Go to page'))} →</button></div></div></div>`}).join('')}</div>${nextPrev()}`}
+
+function vPrice(){
+ const R=compute();
+ return `<section class="card"><h2>${esc(pk('สรุปต้นทุนและตั้งราคา|Cost summary & pricing'))}${S.biz.name?' · '+esc(S.biz.name):''}</h2>
+ <div class="g2 noprint" style="margin-top:12px">${FLD('วิธีคิดกำไร|Profit method',SEL('pricing.method',S.pricing.method,[['markup','บวกเพิ่มจากต้นทุน (Markup)|Markup on cost'],['margin','กำไรต่อราคาขาย (Margin)|Margin on price']]))}
+ ${FLD('กำไรหลังภาษีที่ต้องการ (%)|Desired after-tax profit (%)',NI('pricing.k',S.pricing.k))}
+ ${FLD('อัตราภาษีเงินได้|Income tax rate',SEL('pricing.taxMode',S.pricing.taxMode,[['auto','ประมาณจากกำไรทั้งปี (อัตโนมัติ)|Estimate from annual profit (auto)'],['manual','กรอกอัตราเอง|Enter my own rate']],{re:1}))}
+ ${S.pricing.taxMode==='manual'?FLD('อัตราภาษี (%)|Tax rate (%)',NI('pricing.rate',S.pricing.rate)):`<div class="fld"><span>${esc(pk('อัตราภาษีเฉลี่ยโดยประมาณ|Estimated average tax rate'))}</span><b style="padding-top:8px">${C('teff')}</b></div>`}</div>
+ <details class="help noprint" style="margin-top:14px" open><summary>${esc(pk('อัตราภาษีเฉลี่ยโดยประมาณ มาจากไหน?|Where does the estimated average tax rate come from?'))}</summary><div data-c="h:taxexp"></div></details></section>
+ ${R.err?`<div class="alert">${esc(pk('ค่าธรรมเนียมรวม 100% ขึ้นไป ตั้งราคาไม่ได้ กรุณาแก้ที่หน้าขายและบริหาร|Fees total 100% or more, so no price works. Fix them on the Selling page.'))}</div>`:''}
+ ${LEARN('สูตรตั้งราคา|Pricing formulas',[fx('ต้นทุนเต็มต่อหน่วย = '+lb('dm')+' + '+(T()==='merch'?'':lb('dl')+' + ')+lb('oh')+' + ค่าใช้จ่ายขายและบริหารที่ปันส่วน + ค่าใช้จ่ายขายต่อหน่วย|Full cost per unit = '+lb('dm')+' + '+(T()==='merch'?'':lb('dl')+' + ')+lb('oh')+' + allocated selling & admin + per-unit selling cost'),
+  fx('Markup: ราคา = ต้นทุนเต็ม × (1 + k ÷ (1 − t)) ÷ (1 − f)   ·   Margin: ราคา = ต้นทุนเต็ม ÷ (1 − f − k ÷ (1 − t))|Markup: price = full cost × (1 + k ÷ (1 − t)) ÷ (1 − f)   ·   Margin: price = full cost ÷ (1 − f − k ÷ (1 − t))'),
+  p_('k = กำไรหลังภาษีที่ต้องการ, t = อัตราภาษีเฉลี่ย, f = ค่าธรรมเนียม % ของราคา. Markup 50% ของต้นทุน เท่ากับ Margin 33.3% ของราคาขาย จึงต้องระบุให้ชัดว่าใช้แบบไหน|k = desired after-tax profit, t = average tax rate, f = fees as % of price. A 50% markup on cost equals a 33.3% margin on price, so always say which you mean.'),
+  p_('ราคาต่ำสุดระยะสั้น = (ต้นทุนผันแปร: '+lb('dm')+' + ค่าใช้จ่ายขายต่อหน่วย) ÷ (1 − f) ใช้ได้ชั่วคราว เช่น ล้างสต็อก แต่ระยะยาวต้องขายสูงกว่าราคาคุ้มทุน = ต้นทุนเต็ม ÷ (1 − f)|Short-term floor = (variable cost: '+lb('dm')+' + per-unit selling cost) ÷ (1 − f), only for things like clearing stock. Long-term you must sell above break-even price = full cost ÷ (1 − f).'),
+  p_(S.biz.taxType==='pit'?'ภาษีบุคคลธรรมดา (อัตโนมัติ): คิดจากกำไรทั้งปี + ค่าแรงเจ้าของ (เพราะเงินที่เจ้าของจ่ายตัวเองไม่ใช่รายจ่ายทางภาษี) − ค่าลดหย่อนส่วนตัว 60,000 บาท ใช้วิธีหักค่าใช้จ่ายตามจริง และสมมติว่าไม่มีรายได้อื่น เป็นการประมาณเพื่อตั้งราคาเท่านั้น|Personal tax (auto): annual profit + owner wage (an owner’s own pay is not tax-deductible) − ฿60,000 personal allowance, using actual expenses and assuming no other income. An estimate for pricing only.':'ภาษีนิติบุคคล (อัตโนมัติ): SME 0% สำหรับกำไร 300,000 บาทแรก 15% ถึง 3 ล้าน และ 20% ส่วนที่เกิน ถ้าไม่ใช่ SME ใช้ 20% เป็นการประมาณเพื่อตั้งราคาเท่านั้น|Corporate tax (auto): SME 0% on the first ฿300,000, 15% up to ฿3M, 20% above; non-SME 20%. An estimate for pricing only.')].join(''))}
+ <section class="card"><h3>${esc(pk('ต้นทุนต่อหน่วยและราคาแนะนำ|Unit cost and recommended price'))}</h3>
+ <div class="legend" style="margin:10px 0"><span><i class="lc"></i>${esc(pk('ต้นทุน|Cost'))}</span><span><i class="lp"></i>${esc(pk('ราคาขาย (ต่ำสุด/คุ้มทุน)|Selling prices (floor / break-even)'))}</span><span><i class="lr"></i>${esc(pk('ราคาแนะนำ|Recommended price'))}</span><span><i class="lf"></i>${esc(pk('ราคาที่คุณจะตั้ง (เติมเองได้)|Your price (fill in if you like)'))}</span></div>
+ <div class="tw"><table class="stack ptab"><thead><tr><th>${esc(lb('item'))}</th><th class="n">${esc(pk('ขายต่อเดือน|Sold / month'))}</th><th class="n hc">${esc(lb('dm'))}</th>${T()!=='merch'?`<th class="n hc">${esc(lb('dl'))}</th>`:''}<th class="n hc">${esc(lb('oh'))}</th><th class="n hc">${esc(lb('pc'))}</th><th class="n hc">${esc(pk('ขายและบริหาร|Selling & admin'))}</th><th class="n hc">${esc(pk('ต้นทุนเต็ม|Full cost'))}</th><th class="n hp">${esc(pk('ราคาต่ำสุดระยะสั้น|Short-term floor'))}</th><th class="n hp">${esc(pk('ราคาคุ้มทุน|Break-even price'))}</th><th class="n hr">${esc(pk('ราคาแนะนำ|Recommended'))}</th><th class="n">${esc(pk('ราคาที่จะตั้ง|Your price'))}</th><th class="n">${esc(pk('กำไรหลังภาษี/หน่วย|After-tax profit/unit'))}</th><th>${esc(pk('เทียบคู่แข่ง|Vs competitor'))}</th></tr></thead><tbody>
+ ${R.rows.map(r=>{const i=r.i;return`<tr><td><b>${esc(r.p.n||pk('(ยังไม่ตั้งชื่อ)|(untitled)'))}</b></td><td class="n">${C(`r:${i}:vol`,'n plain')}</td><td class="n">${C(`r:${i}:dm`)}</td>${T()!=='merch'?`<td class="n">${C(`r:${i}:dl`)}</td>`:''}<td class="n">${C(`r:${i}:oh`)}</td><td class="n">${C(`r:${i}:pc`)}</td><td class="n">${C(`r:${i}:sgavs`)}</td><td class="n">${C(`r:${i}:fc`)}</td><td class="n">${C(`r:${i}:floor`,'n cp')}</td><td class="n">${C(`r:${i}:be`,'n cp')}</td><td class="n">${C(`r:${i}:P`,'n cr')}</td><td class="n" style="min-width:110px">${NI(`products.${i}.set`,r.p.set,{ph:isFinite(r.nice)?String(r.nice):'',l:pk('ราคาที่จะตั้ง|Your price')})}<div class="note">${C(`r:${i}:vat`,'')}</div></td><td class="n"><b>${C(`r:${i}:net`,'n prof')}</b></td><td>${C(`h:cmp:${i}`,'')}</td></tr>`}).join('')}
+ </tbody></table></div>
+ <p class="note">${esc(pk('ราคาแนะนำคือราคาที่ปัดขึ้นให้ตั้งขายง่าย (เช่น 49, 59, 129) ถ้าไม่กรอก "ราคาที่จะตั้ง" แอปใช้ราคาแนะนำ ค่าใช้จ่ายขายและบริหารในตารางรวมค่าใช้จ่ายขายต่อหน่วยแล้ว|The recommended price is rounded up to an easy selling price (e.g. 49, 59, 129). If “your price” is blank, the recommendation is used. Selling & admin in the table includes per-unit selling costs.'))}</p></section>
+ <section class="card"><h3>${esc(pk('งบกำไรขาดทุนโดยประมาณ (ถ้าขายได้ตามปริมาณที่ตั้งไว้ ในราคาที่จะตั้ง)|Estimated income statement (planned volumes at your prices)'))}</h3>
+ <div class="tw"><table class="stmt"><thead><tr><th></th><th class="n">${esc(pk('ต่อเดือน|Per month'))}</th><th class="n">${esc(pk('ต่อปี (12 เดือน)|Per year (12 months)'))}</th></tr></thead><tbody>${[['rev','รายได้จากการขาย|Sales revenue',''],['cogs','หัก '+lb('cogs')+'|Less '+lb('cogs'),'i'],['gp','กำไรขั้นต้น|Gross profit','s'],['sga','หัก ค่าใช้จ่ายขายและบริหาร (รวมค่าธรรมเนียม)|Less selling & admin (incl. fees)','i'],['pre','กำไรก่อนภาษี|Profit before tax','s'],['tax','หัก ภาษีเงินได้โดยประมาณ|Less estimated income tax','i'],['net','กำไรสุทธิ|Net profit','s']].map(([k,l,c])=>`<tr class="${c}"><td>${esc(pk(l))}</td><td class="n">${C('m:'+k)}</td><td class="n">${C('y:'+k)}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note" style="margin-top:10px">${esc(pk('ภาษีต่อเดือนคือภาษีทั้งปีหาร 12 ตัวเลขทั้งปีสมมติว่าขายได้เท่ากันทุกเดือน|Monthly tax is the annual tax ÷ 12. Annual figures assume every month sells the same.'))}</p>
+ <p class="note">${C('h:owner','')}<br>${C('h:ownerY','')}</p>
+ <div class="row noprint" style="margin-top:12px"><button class="btn p" data-act="print">${esc(pk('พิมพ์ / บันทึกเป็น PDF|Print / save as PDF'))}</button><button class="btn" data-act="copytable">${esc(pk('คัดลอกตารางไปวางใน Excel|Copy table for Excel'))}</button></div></section>${nextPrev()}`}
+
+function vLearn(){
+ const GL=[['ต้นทุนผลิตภัณฑ์|Product cost','ต้นทุนที่ติดอยู่กับสินค้า = วัตถุดิบทางตรง + ค่าแรงงานทางตรง + ค่าใช้จ่ายการผลิต บันทึกเป็นสินค้าคงเหลือจนกว่าจะขาย|Cost attached to products = direct materials + direct labor + manufacturing overhead; held as inventory until sold.'],
+ ['ต้นทุนงวดเวลา|Period cost','ค่าใช้จ่ายขายและบริหาร บันทึกเป็นค่าใช้จ่ายในงวดที่เกิด|Selling and administrative expenses, expensed in the period incurred.'],
+ ['วัตถุดิบทางตรง|Direct materials','วัตถุดิบที่เป็นส่วนหลักของสินค้าและวัดได้ต่อหน่วย|Main materials that become part of the product and can be traced per unit.'],
+ ['ค่าแรงงานทางตรง|Direct labor','ค่าแรงของผู้ที่ลงมือผลิตสินค้าหรือให้บริการโดยตรง|Pay for people who directly make the product or perform the service.'],
+ ['ค่าใช้จ่ายการผลิต|Manufacturing overhead','ต้นทุนการผลิตอื่นที่ไม่ใช่วัตถุดิบทางตรงและค่าแรงทางตรง|All other production costs besides direct materials and direct labor.'],
+ ['ต้นทุนเต็ม|Full cost','ต้นทุนผลิตภัณฑ์ + ค่าใช้จ่ายขายและบริหารที่ปันส่วนให้ ใช้เป็นฐานตั้งราคาแบบต้นทุนบวกกำไร|Product cost + allocated selling and admin; the base for cost-plus pricing.'],
+ ['ค่าเสื่อมราคา|Depreciation','การกระจายราคาทุนของสินทรัพย์ตลอดอายุการใช้งาน|Spreading an asset’s cost over its useful life.'],
+ ['ต้นทุนค่าเสียโอกาส|Opportunity cost','ผลตอบแทนที่เสียไปจากทางเลือกอื่น เช่น เงินเดือนที่ได้ถ้าไปทำงานประจำ|The benefit given up from the next best choice, e.g. the salary from a regular job.'],
+ ['เกณฑ์การปันส่วน|Allocation base','ตัววัดที่ใช้กระจายต้นทุนร่วม เช่น เวลา จำนวนหน่วย มูลค่า|The measure used to spread shared costs: time, units, value.'],
+ ['ค่าขนส่งเข้า|Freight-in','ค่าขนส่งเพื่อนำสินค้าหรือวัตถุดิบเข้ามา เป็นส่วนหนึ่งของต้นทุนสินค้า|Transport to bring in goods or materials; part of their cost.'],
+ ['ต้นทุนผันแปร / คงที่|Variable / fixed cost','ผันแปรตามปริมาณ (วัตถุดิบ) / คงที่ต่อเดือน (ค่าเช่า ค่าเสื่อม)|Changes with volume (materials) / fixed per month (rent, depreciation).'],
+ ['อัตรากำไรบวกเพิ่ม / อัตรากำไรต่อราคาขาย|Markup / margin','กำไร ÷ ต้นทุน / กำไร ÷ ราคาขาย|Profit ÷ cost / profit ÷ price.']];
+ const CMP=[['ต้นทุนหลัก|Main cost','วัตถุดิบ + ค่าแรง + ค่าใช้จ่ายการผลิต|Materials + labor + overhead','ราคาซื้อสินค้า + ค่าขนส่งเข้า|Purchase price + freight-in','ค่าแรงผู้ให้บริการ + วัสดุ|Service labor + supplies'],['สินค้าคงเหลือ|Inventory','วัตถุดิบ งานระหว่างทำ สินค้าสำเร็จรูป|Materials, WIP, finished goods','สินค้าสำเร็จรูป|Merchandise','ไม่มี (หรือมีแค่วัสดุ)|None (or supplies only)'],['ตัวขับต้นทุน|Key driver','เวลาผลิต ปริมาณ|Production time, volume','มูลค่าการซื้อ ปริมาณขาย|Purchase value, volume','เวลาให้บริการ|Service time']];
+ return `<section class="card"><h2>${esc(pk('คลังความรู้|Learn'))}</h2><p class="lead">${esc(pk('สรุปศัพท์และหลักการบัญชีต้นทุนที่ใช้ในแอปนี้ เหมาะสำหรับนักศึกษาบัญชีและเจ้าของกิจการ|Key cost-accounting terms and principles used in this app, for accounting students and business owners.'))}</p></section>
+ <section class="card"><h3>${esc(pk('เปรียบเทียบกิจการ 3 ประเภท|Three business types compared'))}</h3><div class="tw"><table class="stack"><thead><tr><th></th><th>${esc(pk(TYPES[0][1]))}</th><th>${esc(pk(TYPES[1][1]))}</th><th>${esc(pk(TYPES[2][1]))}</th></tr></thead><tbody>${CMP.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(pk(c))}</td>`:`<td><b>${esc(pk(c))}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+ <section class="card"><h3>${esc(pk('ศัพท์สำคัญ|Glossary'))}</h3><dl class="gl">${GL.map(([a,b])=>{const[th,en]=a.split('|');return`<dt>${esc(th)} <span class="note">(${esc(en)})</span></dt><dd>${esc(pk(b))}</dd>`}).join('')}</dl></section>
+ <section class="card"><h3>${esc(pk('เอกสารอ้างอิง|References'))}</h3>
+ <p class="ref">Datar, S. M., &amp; Rajan, M. V. (2021). <i>Horngren’s cost accounting: A managerial emphasis</i> (17th ed.). Pearson.</p>
+ <p class="ref">Garrison, R. H., Noreen, E. W., &amp; Brewer, P. C. (2021). <i>Managerial accounting</i> (17th ed.). McGraw-Hill Education.</p>
+ <p class="ref">${esc(pk('กรมสรรพากร. (ม.ป.ป.). อัตราภาษีเงินได้บุคคลธรรมดาและภาษีเงินได้นิติบุคคล. https://www.rd.go.th|The Revenue Department of Thailand. (n.d.). Personal and corporate income tax rates. https://www.rd.go.th'))}</p>
+ <p class="ref">${esc(pk('สภาวิชาชีพบัญชี ในพระบรมราชูปถัมภ์. มาตรฐานการรายงานทางการเงินสำหรับกิจการที่ไม่มีส่วนได้เสียสาธารณะ (TFRS for NPAEs) บทที่ว่าด้วยสินค้าคงเหลือ. https://www.tfac.or.th|Federation of Accounting Professions. Thai Financial Reporting Standard for Non-Publicly Accountable Entities (TFRS for NPAEs), inventories chapter. https://www.tfac.or.th'))}</p>
+ <p class="note">${esc(pk('อัตราภาษี ค่าแรงขั้นต่ำ และเพดานประกันสังคมเปลี่ยนได้ โปรดตรวจสอบประกาศล่าสุดก่อนใช้งานจริง|Tax rates, minimum wages and the social security ceiling change; check the latest official notices before relying on them.'))}</p></section>
+ <section class="card"><p class="note">© DrRachata: ${esc(pk('คิดทุนครบ ตั้งราคาเป็น|Full Cost & Smart Pricing for SMEs'))}</p></section>`}
+
+function nextPrev(){const i=STEPS.findIndex(s=>s.id===cur);const pv=STEPS[i-1],nx=STEPS[i+1];return`<div class="nextp noprint">${pv?`<button class="btn" data-act="go:${pv.id}">← ${esc(pv.nm())}</button>`:'<span></span>'}${nx?`<button class="btn p" data-act="go:${nx.id}">${esc(nx.nm())} →</button>`:''}</div>`}
+function vDash(){return `<section class="card"><h2>${esc(pk('แดชบอร์ดเพื่อการตัดสินใจ|Decision dashboard'))}${S.biz.name?' · '+esc(S.biz.name):''}</h2><p class="lead">${esc(pk('ภาพรวมโครงสร้างต้นทุน ราคาขาย และกำไร คำนวณจากราคาที่จะตั้งและปริมาณขายต่อเดือนที่กรอกไว้|An overview of cost structure, prices and profit, based on your prices and planned monthly volumes.'))}</p></section>
+ <div data-c="h:dash" style="display:grid;gap:18px"></div>
+ <div class="row noprint"><button class="btn p" data-act="print">${esc(pk('พิมพ์ / บันทึกเป็น PDF|Print / save as PDF'))}</button></div>${nextPrev()}`}
+const segs=(parts,total)=>`<div class="bar">${parts.map(x=>x[1]>0&&total>0?`<i style="width:${x[1]/total*100}%;background:var(${x[2]})" title="${esc(x[0])}"></i>`:'').join('')}</div>`;
+const legend=(parts,total,fmtv)=>`<div class="leg">${parts.map(x=>`<div><span style="--k:var(${x[2]})">${esc(x[0])}</span><b>${fmtv?fmtv(x[1]):money(x[1],0)}${total>0?` <small style="color:var(--mut)">(${pct(x[1]/total)})</small>`:''}</b></div>`).join('')}</div>`;
+function dashHTML(){
+ const t=T(),act=R.act.filter(r=>isFinite(r.price)),m=R.m,nm=r=>esc(r.p.n||pk('(ยังไม่ตั้งชื่อ)|(untitled)'));
+ if(!act.length)return`<section class="card"><p class="note">${esc(pk('ยังไม่มีข้อมูลพอ กรอกสินค้า ปริมาณขาย และต้นทุนก่อน|Not enough data yet: enter items, volumes and costs first.'))}</p></section>`;
+ const sum=f=>act.reduce((s,r)=>s+f(r)*r.vol,0);
+ const DM=sum(r=>r.dm),DL=sum(r=>r.dl),OH=sum(r=>r.oh),SG=sum(r=>r.sga),VS=sum(r=>r.vs),FEE=m.fee,TAX=m.tax,NET=m.net,REV=m.rev;
+ const costParts=[[lb('dm'),DM,'--c1'],...(t==='merch'?[]:[[lb('dl'),DL,'--c2']]),[lb('oh'),OH,'--c3'],[pk('ค่าใช้จ่ายขายและบริหาร|Selling & admin'),SG+VS,'--c4'],[pk('ค่าธรรมเนียมแพลตฟอร์ม/บัตร|Platform & card fees'),FEE,'--c6']];
+ const TC=costParts.reduce((s,x)=>s+x[1],0);
+ const big=[...costParts].sort((a,b)=>b[1]-a[1])[0];
+ const revParts=[...costParts,[pk('ภาษีเงินได้|Income tax'),Math.max(0,TAX),'--c5'],[pk('กำไรสุทธิ|Net profit'),Math.max(0,NET),'--c7']];
+ const key=parts=>`<div class="key">${parts.map(x=>`<span style="--k:var(${x[2]})">${esc(x[0])}</span>`).join('')}</div>`;
+ const sc=chkScore();
+ const kpi=(l,v,s,cls='')=>`<div class="kpi ${cls}"><div class="lbl">${esc(l)}</div><div class="kv">${v}</div>${s?`<div class="note">${s}</div>`:''}</div>`;
+ // per product
+ const rows=[...act].sort((a,b)=>b.net*b.vol-a.net*a.vol);
+ const maxP=Math.max(...act.map(r=>Math.max(r.price,r.fc+r.fee,r.comp||0,r.be)));
+ const maxProf=Math.max(...act.map(r=>Math.abs(r.net*r.vol)),1);
+ const pcParts=r=>[[lb('dm'),r.dm,'--c1'],...(t==='merch'?[]:[[lb('dl'),r.dl,'--c2']]),[lb('oh'),r.oh,'--c3'],[pk('ขายและบริหาร|Selling & admin'),r.sga+r.vs,'--c4']];
+ const prParts=r=>[...pcParts(r),[pk('ค่าธรรมเนียม|Fees'),r.fee,'--c6'],[pk('ภาษีเงินได้|Income tax'),Math.max(0,r.tax),'--c5'],[pk('กำไรสุทธิ|Net profit'),Math.max(0,r.net),'--c7']];
+ // insights
+ const ins=[];const add=(lvl,txt)=>ins.push([lvl,txt]);
+ const loss=act.filter(r=>r.net<0);
+ if(NET<0)add('bad',pk(`ถ้าขายตามแผน กิจการจะขาดทุนเดือนละ ${money(-NET,0)} ต้องขึ้นราคา ลดต้นทุน หรือเพิ่มปริมาณขาย|At plan, the business loses ${money(-NET,0)} a month: raise prices, cut costs or sell more.`));
+ if(loss.length)add('bad',pk(`ขายแล้วขาดทุนต่อหน่วย: ${loss.map(r=>r.p.n).join(', ')} ควรขึ้นราคาให้สูงกว่าราคาคุ้มทุน หรือพิจารณาเลิกขาย/ปรับสูตร|Loss-making per unit: ${loss.map(r=>r.p.n).join(', ')}. Price above break-even, or rework or drop them.`));
+ const under=act.filter(r=>r.comp>0&&r.comp<r.be);
+ if(under.length)add('warn',pk(`คู่แข่งขายต่ำกว่าราคาคุ้มทุนของคุณ: ${under.map(r=>r.p.n).join(', ')} ถ้าลดราคาตามจะขาดทุน ควรลดต้นทุนหรือสร้างจุดเด่นให้ลูกค้ายอมจ่ายมากขึ้น|Competitors sell below your break-even: ${under.map(r=>r.p.n).join(', ')}. Matching them means a loss; cut costs or differentiate.`));
+ const room=act.filter(r=>r.comp>0&&r.price<r.comp*.9);
+ if(room.length)add('ok',pk(`ราคาต่ำกว่าคู่แข่งเกิน 10%: ${room.map(r=>r.p.n).join(', ')} มีช่องให้ขึ้นราคาได้โดยยังแข่งขันได้|More than 10% below competitors: ${room.map(r=>r.p.n).join(', ')}. You likely have room to raise prices.`));
+ if(rows[0]&&rows[0].net>0)add('ok',pk(`สินค้าทำกำไรรวมมากที่สุดต่อเดือน: ${rows[0].p.n} (${money(rows[0].net*rows[0].vol,0)}) ควรดูแลไม่ให้ขาดสต็อกและใช้เป็นสินค้าหลักในการโปรโมต|Top monthly profit earner: ${rows[0].p.n} (${money(rows[0].net*rows[0].vol,0)}). Keep it in stock and feature it in promotion.`));
+ const lowM=act.filter(r=>r.net>=0&&r.mg<.05);
+ if(lowM.length)add('warn',pk(`กำไรสุทธิต่ำกว่า 5% ของราคา: ${lowM.map(r=>r.p.n).join(', ')} ถ้าต้นทุนวัตถุดิบขึ้นเล็กน้อยอาจขาดทุน|Net margin under 5%: ${lowM.map(r=>r.p.n).join(', ')}. A small cost rise could mean a loss.`));
+ if(big&&TC>0)add('info',pk(`ต้นทุนก้อนใหญ่ที่สุดคือ ${big[0]} (${pct(big[1]/TC)} ของต้นทุนทั้งหมด) การลดส่วนนี้ลงเล็กน้อยจะช่วยกำไรได้มากที่สุด|Your biggest cost is ${big[0]} (${pct(big[1]/TC)} of all costs); small savings here help profit most.`));
+ if(!m.owner)add('warn',pk('ยังไม่ได้คิดค่าแรงของเจ้าของ กำไรที่เห็นจึงรวมค่าแรงของคุณอยู่ด้วย ควรใส่ในหน้าค่าแรง|Your own wage is not counted, so the profit shown includes your pay. Add it on the labour page.'));
+ add('info',pk('ต้นทุนร่วม (ค่าแรง ค่าใช้จ่ายการผลิต ค่าใช้จ่ายขายและบริหาร) ถูกปันส่วนตามปริมาณขายที่ตั้งไว้ ถ้าขายได้น้อยกว่าแผน ต้นทุนต่อหน่วยจริงจะสูงขึ้น ควรกลับมาปรับปริมาณขายให้ตรงกับที่ขายได้จริงทุกเดือน|Shared costs are spread over your planned volumes. If you sell less than planned, the real unit cost rises, so update volumes to actual sales each month.'));
+ if(REV>0&&FEE/REV>.1)add('warn',pk(`ค่าธรรมเนียมแพลตฟอร์มคิดเป็น ${pct(FEE/REV)} ของยอดขาย ลองเพิ่มช่องทางขายตรง (หน้าร้าน LINE) เพื่อลดส่วนนี้|Platform fees take ${pct(FEE/REV)} of sales; growing direct channels (shop, LINE) would cut this.`));
+ if(sc<CHK.length)add('warn',pk(`ตรวจต้นทุนที่มักลืมได้ ${sc}/${CHK.length} ข้อ ต้นทุนจริงอาจสูงกว่าที่เห็น ควรตรวจหน้า "ต้นทุนที่มักลืม" ให้ครบ|Forgotten-cost check is ${sc}/${CHK.length}: true costs may be higher than shown.`));
+ const ic={bad:'!',warn:'!',ok:'✓',info:'i'};
+ return `<section class="card"><h3>${esc(pk('ตัวเลขสำคัญต่อเดือน|Key monthly figures'))}</h3><div class="kpis">
+ ${kpi(pk('รายได้จากการขาย|Sales revenue'),money(REV,0),pk('ต่อปี |Per year ')+money(REV*12,0))}
+ ${kpi(pk('ต้นทุนและค่าใช้จ่ายรวม|Total costs'),money(TC,0),pk('ไม่รวมภาษีเงินได้|Excluding income tax'))}
+ ${kpi(pk('กำไรสุทธิหลังภาษี|Net profit after tax'),`<span class="${NET<0?'bad':'ok'}">${money(NET,0)}</span>`,pk('อัตรากำไรสุทธิ |Net margin ')+pct(REV>0?NET/REV:NaN))}
+ ${kpi(pk('รายได้ของเจ้าของรวม|Owner’s total take'),money(m.ownerAll,0),pk('ค่าแรงตัวเอง |Own wage ')+money(m.owner,0)+' + '+pk('กำไร |profit ')+money(NET,0))}
+ ${kpi(pk('อัตรากำไรขั้นต้น|Gross margin'),pct(REV>0?m.gp/REV:NaN),pk('กำไรขั้นต้น |Gross profit ')+money(m.gp,0))}
+ ${kpi(pk('ความครบถ้วนของต้นทุน|Cost completeness'),`${sc}/${CHK.length}`,`<span class="meter" style="display:block;margin-top:6px"><i style="width:${sc/CHK.length*100}%"></i></span>`)}
+ </div></section>
+ <section class="card"><h3>${esc(pk('ข้อแนะนำเพื่อการตัดสินใจ|What to act on'))}</h3><div class="ins">${ins.map(([l,x])=>`<div class="in ${l}"><b>${ic[l]}</b><span>${esc(x)}</span></div>`).join('')}</div></section>
+ <div class="dgrid">
+ <section class="card"><h3>${esc(pk('โครงสร้างต้นทุนของทั้งกิจการ (ต่อเดือน)|Business cost structure (per month)'))}</h3>${segs(costParts,TC)}${legend(costParts,TC)}<div class="tot" style="margin-top:10px"><span>${esc(pk('รวม|Total'))}</span><b>${money(TC,0)}</b></div></section>
+ <section class="card"><h3>${esc(pk('ยอดขาย 100 บาท แบ่งไปที่ไหนบ้าง|Where each ฿100 of sales goes'))}</h3>${segs(revParts,Math.max(REV,TC+Math.max(0,TAX)))}${legend(revParts.map(x=>[x[0],REV>0?x[1]/REV*100:0,x[2]]),0,v=>'฿'+fmt(v,1))}${NET<0?`<p class="alert" style="margin-top:8px">${esc(pk('ขาดทุน |Loss ')+money(-NET,0))}</p>`:''}</section>
+ </div>
+ <section class="card"><h3>${esc(pk('โครงสร้างต้นทุนต่อหน่วยของแต่ละรายการ (%)|Unit cost structure by item (%)'))}</h3>${key(pcParts(act[0]))}
+ <div class="plist">${act.map(r=>{const p=pcParts(r);return`<div class="prow"><span>${nm(r)}</span>${segs(p,r.fc)}<b>${money(r.fc)}</b></div>`}).join('')}</div>
+ <p class="note">${esc(pk('แถบยาวเท่ากัน = 100% ของต้นทุนเต็มต่อหน่วย ใช้ดูว่าแต่ละรายการต้นทุนหนักไปที่ส่วนไหน ตัวเลขท้ายแถบคือต้นทุนเต็มต่อหน่วย|Each bar is 100% of full unit cost, showing where each item’s cost sits. The figure is the full unit cost.'))}</p></section>
+ <section class="card"><h3>${esc(pk('โครงสร้างราคาขายและกำไรต่อหน่วย|Price and profit structure per unit'))}</h3>${key(prParts(act[0]))}
+ <div class="plist">${act.map(r=>{const p=prParts(r);return`<div class="prow"><span>${nm(r)}</span><div class="track"><div style="width:${Math.max(r.price,r.fc+r.fee)/maxP*100}%">${segs(p,Math.max(r.price,r.fc+r.fee+Math.max(0,r.tax)))}</div></div><b>${money(r.price,r.price%1?2:0)} <span class="note ${r.net<0?'bad':'ok'}">${pk('กำไร |profit ')}${pct(r.mg)}</span></b></div>`}).join('')}</div>
+ <p class="note">${esc(pk('ความยาวแถบ = ราคาขายต่อหน่วย ส่วนสีเขียวเข้มท้ายแถบคือกำไรสุทธิที่เหลือจริงหลังหักต้นทุน ค่าธรรมเนียม และภาษี|Bar length = unit price; the dark-green end is the net profit left after costs, fees and tax.'))}</p></section>
+ <div class="dgrid">
+ <section class="card"><h3>${esc(pk('กำไรสุทธิรวมต่อเดือน แยกตามรายการ|Monthly net profit by item'))}</h3><div class="plist">${rows.map(r=>{const v=r.net*r.vol;return`<div class="prow"><span>${nm(r)}</span><div class="track"><div style="width:${Math.abs(v)/maxProf*100}%;height:18px;border-radius:6px;background:var(${v<0?'--warn':'--c7'})"></div></div><b class="${v<0?'bad':''}">${money(v,0)}</b></div>`}).join('')}</div>
+ <p class="note">${esc(pk('= กำไรสุทธิต่อหน่วย × ปริมาณขาย รายการที่กำไรต่อหน่วยต่ำแต่ขายได้มาก อาจทำเงินรวมได้มากกว่ารายการที่กำไรต่อหน่วยสูง|= net profit per unit × volume. A low-margin, high-volume item can earn more in total than a high-margin one.'))}</p></section>
+ <section class="card"><h3>${esc(pk('ราคาของคุณ เทียบราคาคุ้มทุนและคู่แข่ง|Your price vs break-even and competitor'))}</h3>
+ ${key([[pk('ราคาคุ้มทุน|Break-even price'),0,'--c4'],[pk('ราคาของคุณ|Your price'),0,'--c7'],[pk('ราคาคู่แข่ง|Competitor price'),0,'--c8']])}
+ <div class="plist">${act.map(r=>`<div class="prow"><span>${nm(r)}</span><div class="dots">${[[r.be,'--c4'],[r.comp,'--c8'],[r.price,'--c7']].filter(x=>x[0]>0).map(([v,c])=>`<i style="left:${v/maxP*100}%;background:var(${c})" title="${money(v)}"></i>`).join('')}</div><b>${r.comp>0?money(r.comp,0):'–'}</b></div>`).join('')}</div>
+ <p class="note">${esc(pk('จุดสีเขียว (ราคาของคุณ) ควรอยู่ขวาของจุดสีส้ม (คุ้มทุน) เสมอ ถ้าจุดสีเทา (คู่แข่ง) อยู่ซ้ายของจุดสีส้ม แปลว่าแข่งราคาไม่ได้ ต้องแข่งด้วยคุณภาพหรือจุดเด่น ตัวเลขท้ายแถวคือราคาคู่แข่ง|The green dot (your price) should always sit right of the orange dot (break-even). If the grey dot (competitor) is left of orange, compete on quality, not price. The figure is the competitor price.'))}</p></section>
+ </div>`}
+const VIEWS={start:vStart,products:vProducts,labor:vLabor,overhead:vOverhead,selling:vSelling,check:vCheck,price:vPrice,dash:vDash,learn:vLearn};
+
+/* ---------- live values ---------- */
+let R=null;
+function cval(key){
+ const a=key.split(':');
+ switch(a[0]){
+  case 'mat':{const m=S.products[a[1]]?.mats[a[2]];return m?money(matCost(m)):''}
+  case 'dm':{const r=R.rows[a[1]];return r?money(r.dm):''}
+  case 'pay':return money(personM(S.people[a[1]]||{}));
+  case 'dep':return money(depM(S.assets[a[1]]||{}));
+  case 'fuel':return money(fuelM(S.fuel[a[1]]||{}));
+  case 'it':{const e=S[a[1]][a[2]];return e?money(num(e.amt)*clamp(num(e.pct),0,100)/100):''}
+  case 'tot':return money(R.tot[a[1]]);
+  case 'rate':return R.hrs>0?`${fmt(R.hrs,1)} ${pk('ชม.|hrs')} → ${money(R.dlRate)}/${pk('ชม.|hr')}`:pk('กรอกเวลาและปริมาณในหน้าสินค้า|Enter time and volume on the products page');
+  case 'teff':return pct(R.tEff);
+  case 'sum':{const r=R.rows[a[1]];if(!r)return'';if(!r.on)return pk('ใส่ปริมาณขายต่อเดือนเพื่อคำนวณ|Enter monthly volume to calculate');return `${pk('ต้นทุนเต็ม|Full cost')} ${money(r.fc)} · ${pk('ราคาแนะนำ|Recommended')} ${money(r.nice,0)}`}
+  case 'r':{const r=R.rows[a[1]];if(!r)return'';const f=a[2];
+   if(f==='vol')return fmt(r.vol,0);
+   if(!r.on)return f==='dm'?money(r.dm):'–';
+   if(f==='sgavs')return money(r.sga+r.vs);
+   if(f==='P')return money(r.nice,0);
+   if(f==='vat')return S.biz.vat&&isFinite(r.price)?pk('รวม VAT |incl. VAT ')+money(r.vat):'';
+   return money(r[f])}
+  case 'm':return money(R.m[a[1]]);
+  case 'y':return money(a[1]==='tax'?R.taxR:R.m[a[1]]*12);
+  case 'h':{
+   if(a[1]==='cmp'){const r=R.rows[a[2]];if(r&&r.on&&!isFinite(r.P)&&!R.err)return`<span class="bad">${esc(pk('ตั้งราคาไม่ได้: % กำไร + ค่าธรรมเนียม + ภาษี เกิน 100% ของราคา ให้ลด % กำไรลง|No price works: profit % + fees + tax exceed 100% of price. Lower the profit %.'))}</span>`;if(!r||!r.on||!isFinite(r.price))return'';if(!(r.comp>0))return`<span class="note">${esc(pk('ไม่ได้ใส่ราคาคู่แข่ง|No competitor price'))}</span>`;
+    if(r.comp<r.be)return`<span class="bad">${esc(pk('คู่แข่งขายต่ำกว่าต้นทุนเต็มของคุณ: ลดต้นทุน หรือสร้างจุดเด่น|Competitor is below your full cost: cut costs or differentiate'))}</span>`;
+    const d=(r.price-r.comp)/r.comp;return Math.abs(d)<=.05?`<span class="ok">${esc(pk('ใกล้เคียงคู่แข่ง|Close to competitor'))} (${d>=0?'+':''}${pct(d)})</span>`:d>0?`<span class="bad">${esc(pk('แพงกว่าคู่แข่ง|Above competitor'))} +${pct(d)}</span>`:`<span class="ok">${esc(pk('ถูกกว่าคู่แข่ง มีช่องให้ขึ้นราคา|Below competitor, room to raise'))} ${pct(d)}</span>`}
+   if(a[1]==='alloc')return allocDetail(a[2]);
+   if(a[1]==='taxexp')return taxDetail();
+   if(a[1]==='dash')return dashHTML();
+   if(a[1]==='ownerY')return esc(pk('ทั้งปี: ค่าแรงเจ้าของ |Per year: owner wage '))+money(R.m.owner*12,0)+esc(pk(' + กำไรสุทธิ | + net profit '))+money(R.m.net*12,0)+' = <b>'+money(R.m.ownerAll*12,0)+'</b>';
+   if(a[1]==='owner')return esc(pk(`เจ้าของได้ค่าแรงที่คิดไว้ |The owner earns the planned wage of `))+money(R.m.owner,0)+esc(pk(' บวกกำไรสุทธิ |, plus net profit of '))+money(R.m.net,0)+esc(pk(' รวม | = '))+'<b>'+money(R.m.ownerAll,0)+'</b>'+esc(pk(' ต่อเดือน (ก่อนภาษีส่วนบุคคลอื่น)| a month.'));
+  }}
+ return''}
+function allocDetail(kind){
+ const opts=kind==='sga'?['cost','units']:T()==='merch'?['dm','units']:['time','units','dm'];
+ const curO=kind==='oh'?(T()==='merch'&&S.alloc.oh==='time'?'dm':S.alloc.oh):S.alloc.sga;
+ const keep=S.alloc[kind],res={};opts.forEach(o=>{S.alloc[kind]=o;res[o]=compute().rows});S.alloc[kind]=keep;
+ const rows=res[curO]||res[opts[0]],act=rows.filter(r=>r.on);if(!act.length)return`<p class="note">${esc(pk('กรอกปริมาณขายในหน้าสินค้าก่อน|Enter volumes on the products page first'))}</p>`;
+ const total=kind==='oh'?R.tot.oh:R.tot.sga;
+ const wf={time:r=>r.time*r.vol,units:r=>r.vol,dm:r=>r.dm*r.vol,cost:r=>r.pc*r.vol}[curO];
+ const W=act.reduce((s,r)=>s+wf(r),0);
+ const line=W>0?`${pk('ตามเกณฑ์ที่เลือกตอนนี้|With the base chosen now')}: ${money(total)} ÷ ${fmt(W,curO==='units'||curO==='time'?0:2)} ${pk(AOPT[curO][2])} = ${money(total/W,4)} ${pk('ต่อ|per')} ${pk(AOPT[curO][2]).replace(/s$/,'')}`:'';
+ const key=kind==='oh'?'oh':'sga';
+ return `${line?`<p><b>${esc(line)}</b></p>`:''}<p>${esc(pk('เปรียบเทียบ: ถ้าเลือกแต่ละเกณฑ์ แต่ละรายการจะได้รับต่อหน่วยเท่าไร (คอลัมน์สีเขียวคือเกณฑ์ที่เลือกอยู่)|Compare: what each item carries per unit under each base (the green column is the one in use)'))}</p>
+ <div class="tw"><table><thead><tr><th>${esc(lb('item'))}</th>${opts.map(o=>`<th class="n${o===curO?' cur':''}">${esc(pk(AOPT[o][0]))}</th>`).join('')}</tr></thead><tbody>
+ ${rows.map((r,i)=>r.on?`<tr><td>${esc(r.p.n||pk('(ยังไม่ตั้งชื่อ)|(untitled)'))}</td>${opts.map(o=>`<td class="n${o===curO?' cur':''}">${money(res[o][i][key])}</td>`).join('')}</tr>`:'').join('')}</tbody></table></div>`}
+function brk(x,B){let lo=0;const out=[];for(const[up,r]of B){if(x>lo)out.push([lo,up,r,(Math.min(x,up)-lo)*r]);lo=up}return out}
+function taxDetail(){
+ if(S.pricing.taxMode==='manual')return `<p>${esc(pk('คุณกรอกอัตราภาษีเอง แอปจึงใช้อัตรานี้โดยตรง|You entered your own rate, so it is used directly.'))}</p>`;
+ const pre=R.pre,tax=R.tax,cit=S.biz.taxType==='cit';
+ const B=cit?(S.biz.sme?[[3e5,0],[3e6,.15],[Infinity,.2]]:[[Infinity,.2]]):[[150000,0],[300000,.05],[500000,.1],[750000,.15],[1e6,.2],[2e6,.25],[5e6,.3],[Infinity,.35]];
+ const base=cit?Math.max(0,pre):Math.max(0,pre+R.ownerW*12-60000);
+ const rows=brk(base,B);
+ const rng=(lo,up)=>up===Infinity?pk('เกิน |over ')+fmt(lo,0):fmt(lo===0?0:lo+1,0)+' – '+fmt(up,0);
+ return `<p>${esc(pk('ภาษีเงินได้คิดแบบขั้นบันได ไม่ใช่อัตราเดียว แอปจึงประมาณภาษีทั้งปีก่อน แล้วหารด้วยกำไรก่อนภาษีทั้งปี ได้เป็น "อัตราเฉลี่ย" เพื่อใช้บวกเผื่อภาษีในราคาขาย|Income tax is stepped, not one rate. The app estimates the whole year’s tax, then divides by the year’s profit before tax to get an “average rate” used to build tax into the price.'))}</p>
+ <div class="st">
+ <div><span>${esc(pk('1. กำไรก่อนภาษีทั้งปีที่ต้องทำได้ ตามกำไรที่ต้องการ (ก่อนปัดราคา)|1. Annual profit before tax needed for your target (before rounding)'))}</span><b>${money(pre,0)}</b></div>
+ ${cit?'':`<div class="i"><span>${esc(pk('บวก ค่าแรงเจ้าของทั้งปี (เงินที่จ่ายตัวเองไม่ใช่รายจ่ายทางภาษี)|Plus owner wage for the year (paying yourself is not tax-deductible)'))}</span><b>${money(R.ownerW*12,0)}</b></div><div class="i"><span>${esc(pk('หัก ค่าลดหย่อนส่วนตัว|Less personal allowance'))}</span><b>${money(60000,0)}</b></div>`}
+ <div class="s"><span>${esc(pk(cit?'2. กำไรสุทธิที่ใช้คำนวณภาษี|2. Taxable profit':'2. เงินได้สุทธิที่ใช้คำนวณภาษี|2. Net taxable income'))}</span><b>${money(base,0)}</b></div></div>
+ <p>${esc(pk('3. คิดภาษีทีละขั้น|3. Tax step by step'))}</p>
+ <div class="tw"><table><thead><tr><th>${esc(pk('ช่วงเงินได้ (บาท)|Income band (฿)'))}</th><th class="n">${esc(pk('อัตรา|Rate'))}</th><th class="n">${esc(pk('ภาษี|Tax'))}</th></tr></thead><tbody>${rows.map(([lo,up,r,t])=>`<tr><td>${esc(rng(lo,up))}</td><td class="n">${fmt(r*100,0)}%</td><td class="n">${money(t,0)}</td></tr>`).join('')||`<tr><td colspan="3" class="note">${esc(pk('ไม่มีเงินได้ที่ต้องเสียภาษี|No taxable income'))}</td></tr>`}</tbody></table></div>
+ <div class="st"><div class="s"><span>${esc(pk('4. ภาษีทั้งปี ÷ กำไรก่อนภาษีทั้งปี|4. Annual tax ÷ annual profit before tax'))}</span><b>${money(tax,0)} ÷ ${money(pre,0)} = ${pct(R.tEff)}</b></div></div>
+ <p class="note">${esc(pk('ภาษีในงบกำไรขาดทุนด้านล่างอาจสูงกว่านี้ เพราะงบใช้ราคาที่ปัดขึ้นแล้ว (หรือราคาที่คุณตั้งเอง) กำไรจึงสูงขึ้น และภาษีขั้นบันไดก็สูงตาม|Tax in the income statement below may be higher, because it uses rounded-up prices (or your own prices), so profit and stepped tax rise too.'))}</p>
+ <p class="note">${esc(pk('แอปใช้อัตรานี้ในสูตร: กำไรก่อนภาษีที่ต้องบวกในราคา = กำไรหลังภาษีที่ต้องการ ÷ (1 − อัตราเฉลี่ย) เป็นการประมาณเพื่อตั้งราคาเท่านั้น ภาษีที่ต้องจ่ายจริงขึ้นกับรายได้อื่น ค่าลดหย่อน และวิธีหักค่าใช้จ่าย โปรดตรวจสอบกับกรมสรรพากร|The app uses it as: pre-tax profit to add = desired after-tax profit ÷ (1 − average rate). An estimate for pricing only; actual tax depends on other income, allowances and the expense method. Check with the Revenue Department.'))}</p>`}
+function updateCalc(){R=compute();for(const el of $$('[data-c]')){const k=el.dataset.c;const v=cval(k);if(k.startsWith('h:'))el.innerHTML=v;else el.textContent=v;if(el.classList.contains('prof'))el.classList.toggle('neg',v.includes('-'))}renderAside();}
+function renderAside(){
+ if(!R)R=compute();
+ const rows=R.rows;if(selP>=rows.length)selP=0;const r=rows[selP];
+ const opts=rows.map((x,i)=>`<option value="${i}"${i===selP?' selected':''}>${esc(x.p.n||pk('(ยังไม่ตั้งชื่อ)|(untitled)'))}</option>`).join('');
+ let body='';
+ if(!r||!r.on||!isFinite(r.price)){body=`<p class="note">${esc(pk('กรอกปริมาณขายและต้นทุนเพื่อดูราคาแนะนำ|Enter volume and costs to see a recommended price'))}</p>`}
+ else{const t=T();const parts=[[lb('dm'),r.dm,'--c1'],...(t==='merch'?[]:[[lb('dl'),r.dl,'--c2']]),[lb('oh'),r.oh,'--c3'],[pk('ขายและบริหาร|Selling & admin'),r.sga+r.vs,'--c4'],[pk('ค่าธรรมเนียม|Fees'),r.fee,'--c6'],[pk('ภาษีเงินได้|Income tax'),Math.max(0,r.tax),'--c5'],[pk('กำไรสุทธิ|Net profit'),r.net,'--c7']];
+  const tot=Math.max(r.price,parts.reduce((s,x)=>s+Math.max(0,x[1]),0));
+  body=`<div><div class="lbl">${esc(pk('ราคาตั้งขาย ต่อ 1 |Selling price per 1 '))}${esc(r.p.unit||pk('หน่วย|unit'))}${num(r.p.set)>0?'':' ('+esc(pk('แนะนำ|recommended'))+')'}</div><div class="big">${money(r.price,r.price%1?2:0)}</div>${S.biz.vat?`<div class="note">${esc(pk('รวม VAT 7%|incl. 7% VAT'))} ${money(r.vat)}</div>`:''}</div>
+  <div><div class="lbl">${esc(pk('ราคา 1 หน่วย แบ่งเป็น|Where each unit’s price goes'))}</div><div class="bar" role="img" aria-label="cost breakdown">${parts.map(x=>x[1]>0?`<i style="width:${x[1]/tot*100}%;background:var(${x[2]})"></i>`:'').join('')}</div>
+  <div class="leg">${parts.map(x=>`<div><span style="--k:var(${x[2]})">${esc(x[0])}</span><b class="${x[2]==='--c7'&&x[1]<0?'bad':''}">${money(x[1])}</b></div>`).join('')}</div></div>
+  <div class="st"><div><span>${esc(pk('ต้นทุนเต็ม|Full cost'))}</span><b>${money(r.fc)}</b></div><div><span>${esc(pk('ราคาคุ้มทุน|Break-even price'))}</span><b>${money(r.be)}</b></div><div><span>${esc(pk('กำไรสุทธิต่อราคา|Net margin'))}</span><b>${pct(r.mg)}</b></div>${r.comp>0?`<div><span>${esc(pk('ราคาคู่แข่ง|Competitor'))}</span><b>${money(r.comp,0)}</b></div>`:''}</div>`}
+ const sc=chkScore();
+ const un=r&&r.p.unit?r.p.unit:pk('หน่วย|unit');
+ $('#aside').innerHTML=`<div class="tag"><div><div class="lbl">${esc(pk('ผลลัพธ์สด ของสินค้าที่เลือก 1 รายการ|Live result for one selected item'))}</div><label class="fld" style="margin-top:6px"><span>${esc(pk('ดูผลของ'+lb('item')+' (กดเพื่อเปลี่ยน):|Showing results for (tap to change):'))}</span><select id="selP">${opts}</select></label>
+ <p class="note" style="margin:6px 0 0">${esc(pk('ตัวเลขด้านล่างคิดต่อ 1 '+un+' ของรายการนี้เท่านั้น ต้นทุนร่วม (ค่าไฟ ค่าเช่า ค่าโฆษณา ฯลฯ) ถูกปันส่วนมาให้ตามเกณฑ์ที่เลือก ดูทุกรายการและยอดรวมทั้งกิจการได้ที่หน้า "สรุปและตั้งราคา"|Figures below are per 1 '+un+' of this item only. Shared costs (power, rent, ads, etc.) are allocated to it by the chosen base. See every item and business totals on the “Cost & price” page.'))}</p></div>${body}
+ <div><div class="lbl">${esc(pk('ตรวจต้นทุนที่มักลืม|Forgotten-cost check'))} ${sc}/${CHK.length}</div><div class="meter"><i style="width:${sc/CHK.length*100}%"></i></div></div>
+ <button class="btn p" data-act="go:price">${esc(pk('ดูทุกรายการ|See all items'))} →</button></div>`;
+ $('#bbar').innerHTML=`<label class="bsel"><span class="note">${esc(pk('ดูผลของ'+lb('item')+' (กดเพื่อเปลี่ยน)|Showing (tap to change)'))}</span><select id="selP2">${opts}</select></label><button data-act="go:price" aria-label="${esc(pk('ดูทุกรายการ|See all items'))}"><div class="note">${esc(pk('ราคาต่อ 1 |Price per 1 '))}${esc(un)}</div><div class="bp">${r&&r.on?money(r.price,0):'–'}</div><div class="note">${esc(pk('ดูทุกรายการ →|All items →'))}</div></button>`;
+}
+
+/* ---------- render shell ---------- */
+function renderNav(){$('#nav').innerHTML=STEPS.map((s,i)=>`<a href="#${s.id}" class="${s.id===cur?'on':''}"${s.id===cur?' aria-current="step"':''}><b>${i+1}</b>${esc(s.nm())}</a>`).join('');const nv=$('#nav'),on=$('#nav a.on');if(on)nv.scrollLeft=on.offsetLeft-nv.clientWidth/2+on.offsetWidth/2}
+function render(){
+ document.documentElement.lang=S.lang;
+ document.title=pk('DrRachata: คิดทุนครบ ตั้งราคาเป็น|DrRachata: Full Cost & Smart Pricing for SMEs');
+ $('#appName').textContent=document.title;
+ $('#appSub').textContent=pk('คำนวณต้นทุนให้ครบตามหลักบัญชีต้นทุน แล้วตั้งราคาให้มีกำไรจริง|Count every cost the cost-accounting way, then set prices that truly profit');
+ $('#lth').classList.toggle('on',S.lang==='th');$('#len').classList.toggle('on',S.lang==='en');
+ $('#learnL').textContent=pk('โหมดเรียนรู้|Learning mode');$('#learnT').checked=!!S.learn;document.body.classList.toggle('learn',!!S.learn);
+ document.body.classList.toggle('wide',cur==='price'||cur==='dash');renderNav();$('#main').innerHTML=(cur!=='learn'&&cur!=='check'?LEGEND():'')+VIEWS[cur]();updateCalc();}
+
+/* ---------- state io ---------- */
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)}
+function valid(d){return d&&typeof d==='object'&&d.biz&&Array.isArray(d.products)}
+function normalize(d){const b=blank(d.lang||'th',d.biz.type||'mfg');const o={...b,...d,biz:{...b.biz,...d.biz},alloc:{...b.alloc,...d.alloc},fees:{...b.fees,...d.fees},pricing:{...b.pricing,...d.pricing},chk:d.chk||{}};['people','oh','sga','assets','fuel'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});o.products=o.products.map(p=>({...newProd(),...p,mats:Array.isArray(p.mats)?p.mats:[]}));return o}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))return normalize(d)}catch(e){}return null}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+function ask(msg,ok){const m=$('#modal');m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-m="no">${esc(pk('ยกเลิก|Cancel'))}</button><button class="btn p" data-m="ok">${esc(pk('ตกลง|OK'))}</button></div></div>`;m.hidden=false;m.querySelector('[data-m=ok]').focus();m.onclick=e=>{const b=e.target.closest('[data-m]');if(!b&&e.target!==m)return;m.hidden=true;if(b&&b.dataset.m==='ok')ok()}}
+function setPath(path,val){const ks=path.split('.');let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}
+function importData(txt){try{const d=JSON.parse(txt);if(!valid(d))throw 0;S=normalize(d);selP=0;openP.clear();openP.add(0);save();go('start');toast(pk('นำเข้าข้อมูลแล้ว|Data imported'))}catch(e){toast(pk('ไฟล์ไม่ถูกต้อง|That file is not valid'))}}
+function tsv(){const rows=R.rows;const h=[lb('item'),pk('ต่อเดือน|Per month'),lb('dm'),lb('dl'),lb('oh'),lb('pc'),pk('ขายและบริหาร|Selling & admin'),pk('ต้นทุนเต็ม|Full cost'),pk('ราคาคุ้มทุน|Break-even'),pk('ราคาแนะนำ|Recommended'),pk('ราคาที่จะตั้ง|Your price'),pk('กำไรหลังภาษี/หน่วย|After-tax profit/unit')];const f=x=>isFinite(x)?(+x).toFixed(2):'';return[h.join('\t'),...rows.map(r=>[r.p.n,r.vol,f(r.dm),f(r.dl),f(r.oh),f(r.pc),f(r.sga+r.vs),f(r.fc),f(r.be),f(r.nice),f(r.price),f(r.net)].join('\t'))].join('\n')}
+async function copyText(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){const m=$('#modal');m.innerHTML=`<div class="card"><p>${esc(pk('คัดลอกข้อความด้านล่างด้วยตนเอง|Copy the text below manually'))}</p><textarea rows="8" readonly>${esc(txt)}</textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn p" data-m="ok">${esc(pk('ปิด|Close'))}</button></div></div>`;m.hidden=false;m.onclick=e=>{if(e.target.closest('[data-m]')||e.target===m)m.hidden=true}}}
+
+function go(id){if(!VIEWS[id])id='start';cur=id;if(location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}}render();window.scrollTo({top:0})}
+
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='paste')return;const k=el.dataset&&el.dataset.k;if(!k)return;
+ let v=el.type==='checkbox'?el.checked:el.value;if(el.type==='number')v=v===''?'':+v;
+ setPath(k,v);save();
+ if(el.hasAttribute('data-re')&&el.tagName==='SELECT'){render();return}
+ if(k.endsWith('.n')&&k.startsWith('products.')){const s=el.closest('details')?.querySelector('summary strong');if(s)s.textContent=v||pk('(ยังไม่ตั้งชื่อ)|(untitled)')}
+ updateCalc()});
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.id==='selP'||el.id==='selP2'){selP=+el.value;renderAside();return}
+ if(el.id==='imp'&&el.files[0]){const fr=new FileReader();fr.onload=()=>importData(fr.result);fr.readAsText(el.files[0]);el.value='';return}
+ if(el.id==='learnT'){S.learn=el.checked;document.body.classList.toggle('learn',S.learn);save();return}
+ if(el.dataset&&el.dataset.k&&el.type==='checkbox'){render()}
+ if(el.tagName==='SELECT'&&el.dataset.k&&!el.hasAttribute('data-re'))updateCalc()});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.prod')){const i=+d.dataset.pi;if(d.open)openP.add(i);else openP.delete(i)}},true);
+document.addEventListener('click',e=>{const s=e.target.closest('details.prod>summary');if(s){selP=+s.parentElement.dataset.pi;renderAside()}});
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id!==cur&&VIEWS[id])go(id)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
+ if(b.tagName==='A')return;
+ const [act,x,y]=b.dataset.act.split(':');const t=T();
+ const re=()=>{save();render()};
+ switch(act){
+  case 'lang':S.lang=x;re();break;
+  case 'go':go(x);break;
+  case 'type':if(S.biz.type!==x){S.biz.type=x;if(x==='merch'&&S.alloc.oh==='time')S.alloc.oh='dm';if(x!=='merch'&&S.alloc.oh==='dm')S.alloc.oh='time';S.sample=null;re()}break;
+  case 'sample':{const s=SAMPLES.find(q=>q.id===x);ask(pk('โหลดตัวอย่าง "|Load the example “')+pk(s.title)+pk('" แทนข้อมูลปัจจุบัน? (ส่งออกข้อมูลเดิมเก็บไว้ก่อนได้)|” and replace your current data? (Export first if you want to keep it.)'),()=>{loadSample(x);go('start');toast(pk('โหลดตัวอย่างแล้ว|Example loaded'))});break}
+  case 'new':ask(pk('ล้างข้อมูลทั้งหมดและเริ่มใหม่?|Clear everything and start blank?'),()=>{S=blank(S.lang,t);selP=0;openP.clear();openP.add(0);save();go('start')});break;
+  case 'add-prod':S.products.push(newProd());openP.add(S.products.length-1);selP=S.products.length-1;re();break;
+  case 'dup-prod':{const c=JSON.parse(JSON.stringify(S.products[x]));c.n=(c.n||'')+pk(' (สำเนา)| (copy)');S.products.splice(+x+1,0,c);openP.add(+x+1);re();break}
+  case 'del-prod':ask(pk('ลบรายการนี้?|Delete this item?'),()=>{S.products.splice(+x,1);if(!S.products.length)S.products.push(newProd());openP.clear();selP=0;re()});break;
+  case 'add-mat':S.products[x].mats.push({n:'',price:'',pack:'',unit:'',use:'',waste:''});re();break;
+  case 'del-mat':S.products[x].mats.splice(+y,1);re();break;
+  case 'add-person':S.people.push({n:'',role:'emp',cls:t==='merch'?'sga':'dl',pay:'',ss:''});re();break;
+  case 'ss5':{const p=S.people[x];p.ss=Math.round(Math.min(num(p.pay),num(S.ssCap)||Infinity)*.05*100)/100;re();break}
+  case 'add-item':S[x].push(E('',0,100));re();break;
+  case 'add-asset':S.assets.push(A('',0,0,5,100));re();break;
+  case 'add-fuel':S.fuel.push(F('','buy',4,20,2.5));re();break;
+  case 'del':S[x].splice(+y,1);re();break;
+  case 'chk':S.chk[x]=S.chk[x]===y?'':y;re();break;
+  case 'qadd':{const c=CHK.find(q=>q.k===x);c.add();S.chk[x]='done';save();go(c.go);toast(pk('เพิ่มรายการแล้ว กรอกจำนวนเงินได้เลย|Item added; fill in the amount'));break}
+  case 'openall':S.products.forEach((_,i)=>openP.add(i));render();break;
+  case 'closeall':openP.clear();render();break;
+  case 'export':{let framed=true;try{framed=window.self!==window.top}catch(err){}if(framed){copyText(JSON.stringify(S),pk('หน้านี้ดาวน์โหลดไฟล์ไม่ได้ จึงคัดลอกข้อมูลให้แทน วางเก็บในโน้ตได้|Downloads are blocked here, so the data was copied instead'));break}try{const bl=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=(S.biz.name||'fullcost').replace(/[\\/:*?"<>|]/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove();toast(pk('ถ้าไฟล์ไม่ถูกดาวน์โหลด ใช้ปุ่ม "คัดลอกข้อมูล" แทน|If nothing downloads, use “Copy data” instead'))}catch(err){copyText(JSON.stringify(S),pk('คัดลอกข้อมูลแล้ว|Data copied'))}break}
+  case 'copy':copyText(JSON.stringify(S),pk('คัดลอกข้อมูลแล้ว เก็บไว้ในโน้ตหรือไฟล์ได้|Data copied; keep it in a note or file'));break;
+  case 'paste':importData($('#paste').value);break;
+  case 'copytable':copyText(tsv(),pk('คัดลอกตารางแล้ว วางใน Excel ได้|Table copied; paste into Excel'));break;
+  case 'print':try{window.print()}catch(err){toast(pk('พิมพ์ไม่ได้ในหน้าต่างนี้ ลองเปิดผ่าน GitHub Pages|Printing is blocked here; open the GitHub Pages version'))}break;
+ }});
+
+S=load();
+if(!S){S=blank('th');loadSample('cafe')}
+const h=location.hash.slice(1);cur=VIEWS[h]?h:'start';
+render();
+}
+</script>
+</body>
+</html>
